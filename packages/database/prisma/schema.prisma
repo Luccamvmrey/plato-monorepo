@@ -133,6 +133,8 @@ model User {
   notificationLog NotificationLog[]
   jamsHosted     Jam[]            @relation("JamHost")
   jamMembers     JamMember[]
+  athleteProfile AthleteProfile?
+  coachNote      CoachNote[]
 }
 
 /// Pedido de redefinição de senha, de uso único. Guardado só o hash: quem lê o banco
@@ -233,6 +235,64 @@ model ProgramWorkout {
   @@index([workoutId])
 }
 
+enum TrainingGoal {
+  HYPERTROPHY
+  STRENGTH
+  RECOMPOSITION
+  GENERAL_FITNESS
+}
+
+enum ExperienceLevel {
+  BEGINNER
+  INTERMEDIATE
+  ADVANCED
+}
+
+enum CoachNoteCategory {
+  INJURY
+  PREFERENCE
+  GOAL
+  CONTEXT
+  OTHER
+}
+
+/// Contexto que o coach (LLM via MCP) usa para treinar a pessoa. Tudo opcional: cada
+/// campo é preenchido quando a pessoa conta, nunca com valor presumido. Tabela própria,
+/// 1:1, para não inchar User. Escrito só pelo MCP; o app mostra em modo leitura.
+model AthleteProfile {
+  userId         Int              @id
+  goal           TrainingGoal?
+  experience     ExperienceLevel?
+  /// 1 a 7, validado no Zod.
+  daysPerWeek    Int?
+  sessionMinutes Int?
+  /// Equipamento disponível. Vazio = não informado, e não "sem equipamento".
+  equipment      Equipment[]
+  /// Resumo curto. Lesão com detalhe e data vai em CoachNote INJURY.
+  limitations    String?
+  updatedAt      DateTime         @updatedAt
+  user           User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+/// Memória do coach entre conversas. Arquivada em vez de apagada: o histórico de uma
+/// lesão continua útil depois que ela passa. Até 50 ativas por pessoa (checado no MCP).
+model CoachNote {
+  id         Int               @id @default(autoincrement())
+  userId     Int
+  category   CoachNoteCategory
+  /// Até 500 caracteres, validado no Zod.
+  content    String
+  /// Nota sobre um exercício específico. SetNull: a nota sobrevive ao exercício.
+  exerciseId Int?
+  createdAt  DateTime          @default(now())
+  archivedAt DateTime?
+  user       User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  exercise   Exercise?         @relation(fields: [exerciseId], references: [id], onDelete: SetNull)
+
+  @@index([userId, archivedAt])
+  @@index([exerciseId])
+}
+
 /// Histórico de peso corporal. Necessário para BODYWEIGHT, BODYWEIGHT_LOADED e
 /// ASSISTED: a carga efetiva depende do peso do usuário NA DATA da série.
 model BodyWeightLog {
@@ -268,6 +328,7 @@ model Exercise {
   sessionExercise  SessionExercise[]
   personalRecord   PersonalRecord[]
   sharedPlanExercise SharedPlanExercise[]
+  coachNote        CoachNote[]
 }
 
 model Workout {
