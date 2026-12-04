@@ -1,8 +1,7 @@
 import type { SummaryStats } from "@/features/workouts/hooks/useWorkoutSummaryStats";
 import type { SummaryLead, SummaryMetric } from "@/features/workouts/utils/summary-headline";
-import { formatWeightPtBr } from "@/features/workouts/utils/progression";
+import { formatWeightPtBr, type JamSummary } from "@plato/shared";
 import { UNITS } from "@/core/constants/units";
-import type { JamSummary } from "@plato/shared";
 import { describeJamSummaryRow } from "@/features/jam/utils/jam-summary";
 
 /** O que vai na imagem, já formatado. Montado a partir do resumo, sem nada calculado aqui. */

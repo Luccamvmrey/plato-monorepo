@@ -1,4 +1,10 @@
-import type { ExerciseExecution } from "../workout.types";
+/**
+ * Motor de progressão de carga: dupla progressão com veto por RPE.
+ *
+ * Mora no shared porque o web (prescrição na sessão ativa) e o MCP (prévia do próximo
+ * treino, detecção de estagnação) precisam do MESMO número. Uma cópia em cada lado
+ * faria a prévia do coach divergir do que o app mostra na sessão.
+ */
 
 export type ProgressionVerdict = "INCREASE" | "HOLD" | "REPEAT" | "DELOAD" | "NO_HISTORY";
 
@@ -34,6 +40,16 @@ export interface LoggedSet {
     equipmentWeight?: number | null;
 }
 
+/**
+ * Uma execução passada do exercício: os sets de UMA sessão. Tipo estrutural, para o
+ * web (`ExerciseExecution`, vindo da API) e o MCP (direto do Prisma) servirem sem
+ * conversão. Sets em modo simples ou `excludedFromRecords` não entram aqui: quem
+ * monta o histórico filtra antes.
+ */
+export interface ProgressionExecution {
+    sets: LoggedSet[];
+}
+
 /** A faixa de reps é derivada do plano: [targetReps, targetReps + 2]. Não há config por exercício. */
 export const REP_RANGE_SPREAD = 2;
 
@@ -59,7 +75,7 @@ export const roundToIncrement = (value: number, increment: number): number => {
  * Reps e RPE são medidos SÓ nos sets no peso de trabalho: um drop set a 20 kg não
  * deve derrubar a avaliação de uma série a 50 kg.
  */
-export const summarizeExecution = (execution: ExerciseExecution): ExecutionSummary | null => {
+export const summarizeExecution = (execution: ProgressionExecution): ExecutionSummary | null => {
     if (!execution.sets.length) return null;
 
     const workWeight = Math.max(...execution.sets.map(set => set.actualWeight));
@@ -134,7 +150,7 @@ export const countStall = (summaries: ExecutionSummary[], workWeight: number): n
  * @param targetReps Reps planejadas em WorkoutExercise — o piso da faixa.
  */
 export const getProgressionAdvice = (
-    history: ExerciseExecution[],
+    history: ProgressionExecution[],
     targetReps: number,
 ): ProgressionAdvice => {
     const repRange = { min: targetReps, max: targetReps + REP_RANGE_SPREAD };
@@ -312,7 +328,7 @@ export const advanceAdvice = (
  * @returns Array de comprimento `sessionSets.length + 1`.
  */
 export const buildAdviceChain = (
-    history: ExerciseExecution[],
+    history: ProgressionExecution[],
     targetReps: number,
     sessionSets: LoggedSet[],
 ): ProgressionAdvice[] => {

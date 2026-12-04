@@ -4,7 +4,7 @@ import { cn } from "@/lib/utils.ts";
 import { useExerciseWeightInput } from "@/features/workouts/hooks/useExerciseWeightInput.ts";
 import { repLabelFor } from "@/features/workouts/hooks/useSimpleExerciseCardLogic.ts";
 import { useActiveWorkoutStore } from "@/features/workouts/stores/active-workout.store.ts";
-import { formatWeightPtBr } from "@/features/workouts/utils/progression.ts";
+import { formatWeightPtBr } from "@plato/shared";
 import type { EnrichedExerciseRecord } from "@/features/workouts/workout.types.ts";
 import { UNITS } from "@/core/constants/units.ts";
 import ExerciseWeightField from "./ExerciseWeightField";

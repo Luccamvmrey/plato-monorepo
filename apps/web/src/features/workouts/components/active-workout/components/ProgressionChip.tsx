@@ -1,5 +1,5 @@
 import { cn } from "@/lib/utils.ts";
-import { formatWeightPtBr, type ProgressionAdvice } from "@/features/workouts/utils/progression.ts";
+import { formatWeightPtBr, type ProgressionAdvice } from "@plato/shared";
 import { UNITS } from "@/core/constants/units.ts";
 
 type ProgressionChipProps = {

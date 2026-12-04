@@ -130,3 +130,22 @@ export type {
     JamSummaryStatus,
     JamTurnCandidate,
 } from "./jam";
+export {
+    REP_RANGE_SPREAD,
+    formatWeightPtBr,
+    roundToIncrement,
+    summarizeExecution,
+    bandIncrement,
+    inferIncrement,
+    countStall,
+    getProgressionAdvice,
+    advanceAdvice,
+    buildAdviceChain,
+} from "./progression";
+export type {
+    ProgressionVerdict,
+    ProgressionAdvice,
+    ExecutionSummary,
+    LoggedSet,
+    ProgressionExecution,
+} from "./progression";

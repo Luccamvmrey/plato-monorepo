@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { formatDateCustom } from "@/core/utils/formatters";
 import { UNITS } from "@/core/constants/units";
-import { formatWeightPtBr } from "@/features/workouts/utils/progression";
+import { formatWeightPtBr } from "@plato/shared";
 import type { ExerciseExecutionRow } from "@/features/workouts/hooks/useExerciseAnalytics";
 
 const INITIAL_ROWS = 6;
