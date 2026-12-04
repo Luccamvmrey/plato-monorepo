@@ -9,6 +9,60 @@ const PROGRAM_INCLUDE = {
     },
 } as const;
 
+/**
+ * Programa ativo com o próximo treino da rotação. Compartilhado por `get_active_program`
+ * e `get_athlete_context`, para as duas tools nunca discordarem sobre o próximo treino.
+ * Null quando não há programa ativo.
+ */
+export async function getActiveProgramState(userId: number) {
+    const program = await prisma.program.findFirst({
+        where: { userId, isActive: true },
+        include: PROGRAM_INCLUDE,
+    });
+
+    if (!program) return null;
+
+    const entries = program.programWorkout;
+    if (entries.length === 0) {
+        return { program: { id: program.id, name: program.name }, next: null, cycle: [] };
+    }
+
+    const workoutIds = entries.map((e) => e.workoutId);
+
+    const lastSession = await prisma.workoutSession.findFirst({
+        where: { userId, programId: program.id, completedAt: { not: null }, workoutId: { in: workoutIds } },
+        orderBy: { completedAt: "desc" },
+        select: { id: true, workoutId: true, completedAt: true },
+    });
+
+    const lastByWorkout = await prisma.workoutSession.groupBy({
+        by: ["workoutId"],
+        where: { userId, completedAt: { not: null }, workoutId: { in: workoutIds } },
+        _max: { completedAt: true },
+    });
+
+    const lastCompletedByWorkout = new Map(lastByWorkout.map((r) => [r.workoutId, r._max.completedAt]));
+
+    const lastIndex = lastSession ? entries.findIndex((e) => e.workoutId === lastSession.workoutId) : -1;
+    const nextIndex = lastIndex === -1 ? 0 : (lastIndex + 1) % entries.length;
+
+    return {
+        program: { id: program.id, name: program.name, description: program.description, isActive: program.isActive },
+        next: { workoutId: entries[nextIndex].workoutId, name: entries[nextIndex].workout.name, position: nextIndex + 1 },
+        total: entries.length,
+        lastCompleted: lastSession
+            ? { sessionId: lastSession.id, workoutId: lastSession.workoutId, completedAt: lastSession.completedAt }
+            : null,
+        cycle: entries.map((entry, i) => ({
+            workoutId: entry.workoutId,
+            name: entry.workout.name,
+            position: i + 1,
+            isNext: i === nextIndex,
+            lastCompletedAt: lastCompletedByWorkout.get(entry.workoutId) ?? null,
+        })),
+    };
+}
+
 export function registerProgramTools(server: McpServer, requireAuth: () => number) {
     server.registerTool(
         "list_programs",
@@ -38,58 +92,13 @@ export function registerProgramTools(server: McpServer, requireAuth: () => numbe
             inputSchema: z.object({}),
         },
         async () => {
-            const userId = requireAuth();
+            const state = await getActiveProgramState(requireAuth());
 
-            const program = await prisma.program.findFirst({
-                where: { userId, isActive: true },
-                include: PROGRAM_INCLUDE,
-            });
-
-            if (!program) {
+            if (!state) {
                 return { content: [{ type: "text" as const, text: "No active program." }] };
             }
 
-            const entries = program.programWorkout;
-            if (entries.length === 0) {
-                return { content: [{ type: "text" as const, text: JSON.stringify({ program: { id: program.id, name: program.name }, next: null, cycle: [] }, null, 2) }] };
-            }
-
-            const workoutIds = entries.map((e) => e.workoutId);
-
-            const lastSession = await prisma.workoutSession.findFirst({
-                where: { userId, programId: program.id, completedAt: { not: null }, workoutId: { in: workoutIds } },
-                orderBy: { completedAt: "desc" },
-                select: { id: true, workoutId: true, completedAt: true },
-            });
-
-            const lastByWorkout = await prisma.workoutSession.groupBy({
-                by: ["workoutId"],
-                where: { userId, completedAt: { not: null }, workoutId: { in: workoutIds } },
-                _max: { completedAt: true },
-            });
-
-            const lastCompletedByWorkout = new Map(lastByWorkout.map((r) => [r.workoutId, r._max.completedAt]));
-
-            const lastIndex = lastSession ? entries.findIndex((e) => e.workoutId === lastSession.workoutId) : -1;
-            const nextIndex = lastIndex === -1 ? 0 : (lastIndex + 1) % entries.length;
-
-            const result = {
-                program: { id: program.id, name: program.name, description: program.description, isActive: program.isActive },
-                next: { workoutId: entries[nextIndex].workoutId, name: entries[nextIndex].workout.name, position: nextIndex + 1 },
-                total: entries.length,
-                lastCompleted: lastSession
-                    ? { sessionId: lastSession.id, workoutId: lastSession.workoutId, completedAt: lastSession.completedAt }
-                    : null,
-                cycle: entries.map((entry, i) => ({
-                    workoutId: entry.workoutId,
-                    name: entry.workout.name,
-                    position: i + 1,
-                    isNext: i === nextIndex,
-                    lastCompletedAt: lastCompletedByWorkout.get(entry.workoutId) ?? null,
-                })),
-            };
-
-            return { content: [{ type: "text" as const, text: JSON.stringify(result, null, 2) }] };
+            return { content: [{ type: "text" as const, text: JSON.stringify(state, null, 2) }] };
         }
     );
 

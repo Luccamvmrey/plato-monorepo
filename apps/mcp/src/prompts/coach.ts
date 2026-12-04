@@ -6,7 +6,6 @@ import * as z from "zod/v4";
  * só devolve o roteiro: quem busca os dados é a LLM, chamando as tools.
  *
  * Argumentos de prompt são sempre string no protocolo, por isso `session_id` não é number.
- * `onboarding` entra junto com `update_athlete_profile` (passo 3 do plano).
  */
 
 const userMessage = (text: string) => ({
@@ -14,6 +13,23 @@ const userMessage = (text: string) => ({
 });
 
 export function registerCoachPrompts(server: McpServer) {
+    server.registerPrompt(
+        "onboarding",
+        {
+            title: "Conhecer o atleta",
+            description: "Short interview to fill in (or review) the athlete profile and coach notes, so future advice fits the user.",
+        },
+        () =>
+            userMessage(`
+I want you to get to know me as my coach.
+
+1. get_athlete_context to see what is already saved, and list_sessions (limit 10) to see how I've actually been training.
+2. Ask me only what is missing or looks outdated, a few questions at a time: goal, experience, days per week, session length, equipment available, limitations or injuries. Use my training history to suggest answers I can just confirm.
+3. Save the profile with update_athlete_profile. Save injuries and relevant context as separate notes with add_coach_note (ask before saving anything sensitive).
+4. Finish with a 3-line summary of how you will coach me.
+`),
+    );
+
     server.registerPrompt(
         "weekly_review",
         {
@@ -24,7 +40,7 @@ export function registerCoachPrompts(server: McpServer) {
             userMessage(`
 Do my weekly training review.
 
-1. get_active_program, then list_sessions with "from" set to 7 days ago, and list_sessions for the 4 weeks before that to compare frequency.
+1. get_athlete_context, then list_sessions with "from" set to 7 days ago, and list_sessions for the 4 weeks before that to compare frequency.
 2. analyze_workout_volume for the active program's workouts: check single points of failure against what I actually did this week.
 3. For the 3-5 main lifts I trained this week, get_exercise_history and judge progression with Plato's rules (double progression, RPE veto, deload after 3 stalled sessions at RPE >= 9).
 4. Reply with: sessions done vs. planned, what went well, what stalled or was skipped, and at most 3 concrete actions for next week (exercise, load, reps). Do not change anything in Plato.
@@ -69,8 +85,8 @@ Debrief ${target}.
             userMessage(`
 Help me plan a new training program.${goal ? `\n\nWhat I want: ${goal}` : ""}
 
-1. Read my situation: get_profile, get_stats, get_active_program, list_workouts and analyze_workout_volume.
-2. If you don't know my available days per week, session length, equipment or limitations, ask me before proposing.
+1. Read my situation: get_athlete_context, get_stats, list_workouts and analyze_workout_volume.
+2. If the profile lacks days per week, session length, equipment or limitations, ask me before proposing (and save the answers with update_athlete_profile). Respect my coach notes, especially injuries.
 3. Propose the program: workouts in cycle order, each with exercises (from list_exercises), sets x reps, and the planned sets per target muscle. Explain why it fits me.
 4. Wait for my OK. Only then create the workouts (create_workout), the program (create_program), and ask whether to activate it.
 `),

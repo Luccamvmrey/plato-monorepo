@@ -6,6 +6,7 @@ import { updateUserSchema } from "../auth/auth.schema";
 import { updateBetaSchema } from "./user.schema";
 import * as bodyWeightController from "./body-weight/body-weight.controller";
 import { createBodyWeightSchema } from "./body-weight/body-weight.schema";
+import * as coachController from "./coach/coach.controller";
 
 const router = Router();
 
@@ -25,6 +26,9 @@ router.delete('/account', userController.deleteAccount);
 router.get('/body-weight', bodyWeightController.list);
 router.post('/body-weight', validateBody(createBodyWeightSchema), bodyWeightController.create);
 router.delete('/body-weight/:id', bodyWeightController.remove);
+
+// Só leitura: perfil de atleta e notas são escritos pelo MCP.
+router.get('/coach', coachController.context);
 
 router.get('/:id', userController.getById);
 router.put('/:id', validateBody(updateUserSchema), userController.update);

@@ -8,6 +8,7 @@ import { registerSessionTools } from "./tools/sessions.js";
 import { registerRecordTools } from "./tools/records.js";
 import { registerBodyWeightTools } from "./tools/body-weight.js";
 import { registerAnalysisTools } from "./tools/analysis.js";
+import { registerCoachTools } from "./tools/coach.js";
 import { registerExerciseResource } from "./resources/exercises.js";
 import { isAdminUser, registerCatalogAdminTools } from "./tools/catalog-admin.js";
 import { registerCoachPrompts } from "./prompts/coach.js";
@@ -31,6 +32,7 @@ export function buildServer(userId: number): McpServer {
     registerRecordTools(server, requireAuth);
     registerBodyWeightTools(server, requireAuth);
     registerAnalysisTools(server, requireAuth);
+    registerCoachTools(server, requireAuth);
     registerExerciseResource(server);
     registerCoachPrompts(server);
 
