@@ -149,3 +149,10 @@ export type {
     LoggedSet,
     ProgressionExecution,
 } from "./progression";
+export { summarizeExecutedVolume, EXECUTED_VOLUME_BASELINE_WEEKS } from "./executed-volume";
+export type {
+    ExecutedSet,
+    ExecutedSession,
+    ExecutedMuscleVolume,
+    ExecutedVolumeSummary,
+} from "./executed-volume";

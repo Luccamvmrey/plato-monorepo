@@ -40,8 +40,8 @@ I want you to get to know me as my coach.
             userMessage(`
 Do my weekly training review.
 
-1. get_athlete_context, then list_sessions with "from" set to 7 days ago, and list_sessions for the 4 weeks before that to compare frequency.
-2. analyze_workout_volume for the active program's workouts: check single points of failure against what I actually did this week.
+1. get_athlete_context, then get_training_status: sessions this week vs. my usual and my target days, and sets per muscle vs. my usual average and the plan. Point out muscles that got nothing, especially single points of failure.
+2. list_sessions with "from" set to 7 days ago to see what I actually did.
 3. For the 3-5 main lifts I trained this week, get_exercise_history and judge progression with Plato's rules (double progression, RPE veto, deload after 3 stalled sessions at RPE >= 9).
 4. Reply with: sessions done vs. planned, what went well, what stalled or was skipped, and at most 3 concrete actions for next week (exercise, load, reps). Do not change anything in Plato.
 `),
