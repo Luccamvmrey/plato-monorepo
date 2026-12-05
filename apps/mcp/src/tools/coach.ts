@@ -1,7 +1,7 @@
 import { McpServer } from "@modelcontextprotocol/server";
 import * as z from "zod/v4";
 import { CoachNoteCategory, Equipment, ExperienceLevel, prisma, TrainingGoal } from "@plato/database";
-import { dedupeObservations, mentionsPain } from "@plato/shared";
+import { bodyPartsIn, dedupeObservations, mentionsPain } from "@plato/shared";
 import { getActiveProgramState } from "./programs.js";
 import { findPendingCoachMessages } from "../coach/messages.js";
 
@@ -20,11 +20,22 @@ const AUTONOMY_RULES = {
     FULL: "Without asking, you may also swap exercises and rework workouts (update_workout, update_workout_exercise) and leave coach messages. Never delete anything, never create or activate programs without an OK, and always tell the user exactly what you changed and why.",
 } as const;
 
+type InjuryNote = { exerciseId: number | null; content: string };
+
 /**
- * Comentários recentes que falam de dor, com a marca de já haver nota de lesão que os
- * cubra: nota INJURY ativa do mesmo exercício, ou geral criada depois do comentário.
+ * Se uma nota INJURY ativa já cobre a queixa: a nota é do mesmo exercício, ou cita a
+ * mesma parte do corpo. Antes uma nota geral cobria qualquer queixa anterior a ela, e
+ * uma nota sobre o pulso dava a queixa do ombro por resolvida.
  */
-async function findRecentPainMentions(userId: number, injuryNotes: { exerciseId: number | null; createdAt: Date }[]) {
+export const isPainCovered = (mention: { exerciseId: number; text: string }, injuryNotes: readonly InjuryNote[]): boolean => {
+    const parts = bodyPartsIn(mention.text);
+    return injuryNotes.some((note) =>
+        note.exerciseId === mention.exerciseId
+        || bodyPartsIn(note.content).some((part) => parts.includes(part)));
+};
+
+/** Comentários recentes que falam de dor, com a marca de já haver nota de lesão que os cubra. */
+async function findRecentPainMentions(userId: number, injuryNotes: readonly InjuryNote[]) {
     const sets = await prisma.sessionSet.findMany({
         where: {
             userObservation: { not: null },
@@ -54,8 +65,8 @@ async function findRecentPainMentions(userId: number, injuryNotes: { exerciseId:
                 sessionId: entry.sessionId,
                 exercise: entry.exercise,
                 text,
-                coveredByNote: injuryNotes.some((note) =>
-                    note.exerciseId === entry.exercise.id || (note.exerciseId === null && note.createdAt > entry.date)),
+                bodyParts: bodyPartsIn(text),
+                coveredByNote: isPainCovered({ exerciseId: entry.exercise.id, text }, injuryNotes),
             })),
     );
 }

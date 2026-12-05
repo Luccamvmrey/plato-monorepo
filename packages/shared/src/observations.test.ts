@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { dedupeObservations, mentionsPain } from "./observations";
+import { bodyPartsIn, dedupeObservations, mentionsPain } from "./observations";
 
 describe("mentionsPain", () => {
     it.each([
@@ -38,5 +38,17 @@ describe("dedupeObservations", () => {
 
     it("ignora a versão menor que vem depois", () => {
         expect(dedupeObservations(["Nota longa aqui", "Nota longa"])).toEqual(["Nota longa aqui"]);
+    });
+});
+
+describe("bodyPartsIn", () => {
+    it("acha a parte do corpo com acento e sinônimo", () => {
+        expect(bodyPartsIn("Ombro direito doeu na descida")).toEqual(["ombro"]);
+        expect(bodyPartsIn("dor no pulso")).toEqual(["punho"]);
+        expect(bodyPartsIn("Pescoço e joelho")).toEqual(["joelho", "pescoco"]);
+    });
+
+    it("sem parte do corpo", () => {
+        expect(bodyPartsIn("doeu muito")).toEqual([]);
     });
 });
