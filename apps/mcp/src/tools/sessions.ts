@@ -1,6 +1,7 @@
 import { McpServer } from "@modelcontextprotocol/server";
 import * as z from "zod/v4";
 import { prisma } from "@plato/database";
+import { DIGEST_SESSION_SELECT, digestSession } from "../coach/session-digest.js";
 
 const SESSION_INCLUDE = {
     sessionSet: {
@@ -22,7 +23,7 @@ export function registerSessionTools(server: McpServer, requireAuth: () => numbe
         "list_sessions",
         {
             title: "List Sessions",
-            description: "List workout session history. Each session has sets with weight, reps, RPE, and exercise info.",
+            description: "List workout session history, newest first. Compact: one block per exercise with sets (weight, bar, reps, RPE), the plan, skipped exercises and the user's comments. Use get_session for the raw record.",
             inputSchema: z.object({
                 workout_id: z.number().optional().describe("Filter by workout ID"),
                 from: z.string().optional().describe("Start date filter (ISO 8601, e.g. '2026-01-01')"),
@@ -48,10 +49,10 @@ export function registerSessionTools(server: McpServer, requireAuth: () => numbe
                 },
                 orderBy: { startedAt: "desc" },
                 take: limit ?? 20,
-                include: SESSION_WITH_WORKOUT_INCLUDE,
+                select: DIGEST_SESSION_SELECT,
             });
 
-            return { content: [{ type: "text" as const, text: JSON.stringify(sessions, null, 2) }] };
+            return { content: [{ type: "text" as const, text: JSON.stringify(sessions.map(digestSession), null, 2) }] };
         }
     );
 
