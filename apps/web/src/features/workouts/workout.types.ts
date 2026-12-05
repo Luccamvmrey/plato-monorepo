@@ -140,6 +140,8 @@ export interface ExerciseExecutionSet {
   actualWeight: number
   equipmentWeight: number | null
   rpe: number
+  /** Comentário da pessoa na série. Só para mostrar; a prescrição não usa. */
+  userObservation?: string | null
 }
 
 export interface ExerciseExecution {
@@ -150,3 +152,11 @@ export interface ExerciseExecution {
 
 /** Cada lista vem do mais recente para o mais antigo. */
 export type ExerciseHistoryMap = Record<number, ExerciseExecution[]>;
+
+/** Recado que o coach (IA via MCP) deixou para esta sessão. `exerciseId` null = geral. */
+export interface SessionCoachMessage {
+  id: number
+  content: string
+  exerciseId: number | null
+  createdAt: string
+}

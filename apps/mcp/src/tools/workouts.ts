@@ -167,4 +167,62 @@ export function registerWorkoutTools(server: McpServer, requireAuth: () => numbe
             return { content: [{ type: "text" as const, text: JSON.stringify(updated, null, 2) }] };
         }
     );
+
+    server.registerTool(
+        "update_workout_exercise",
+        {
+            title: "Update Workout Exercise",
+            description:
+                "Change ONE exercise of a workout without touching the rest: sets, reps and/or the observation shown to the user during the session (load cue, technique, warning). Safer than update_workout, which replaces the whole list. Identify the exercise by exercise_id; if the workout has it twice, also pass position (1-based). Takes effect from the next session started.",
+            inputSchema: z.object({
+                workout_id: z.number().int(),
+                exercise_id: z.number().int(),
+                position: z.number().int().min(1).optional().describe("1-based position in the workout, only needed if the exercise appears twice"),
+                target_sets: z.number().int().min(1).max(20).optional(),
+                target_reps: z.number().int().min(1).max(100).optional(),
+                observation: z.string().trim().max(500).nullable().optional().describe("Shown under the exercise during the session; null clears it"),
+            }),
+        },
+        async ({ workout_id, exercise_id, position, target_sets, target_reps, observation }) => {
+            const userId = requireAuth();
+
+            const data = {
+                ...(target_sets !== undefined ? { targetSets: target_sets } : {}),
+                ...(target_reps !== undefined ? { targetReps: target_reps } : {}),
+                ...(observation !== undefined ? { observation: observation || null } : {}),
+            };
+            if (Object.keys(data).length === 0) {
+                return { content: [{ type: "text" as const, text: "Nothing to update: send target_sets, target_reps or observation." }], isError: true };
+            }
+
+            const workout = await prisma.workout.findFirst({
+                where: { id: workout_id, userId },
+                select: { id: true, name: true, workoutExercise: { orderBy: { orderIndex: "asc" }, select: { id: true, exerciseId: true } } },
+            });
+            if (!workout) return { content: [{ type: "text" as const, text: "Workout not found or not owned by user." }], isError: true };
+
+            const rows = workout.workoutExercise.map((row, index) => ({ ...row, position: index + 1 }));
+            const matches = rows.filter((row) => row.exerciseId === exercise_id && (position === undefined || row.position === position));
+            if (matches.length === 0) {
+                return { content: [{ type: "text" as const, text: `Exercise ${exercise_id}${position ? ` at position ${position}` : ""} is not in workout ${workout.id} (${workout.name}).` }], isError: true };
+            }
+            if (matches.length > 1) {
+                return { content: [{ type: "text" as const, text: `Exercise ${exercise_id} appears ${matches.length} times (positions ${matches.map((m) => m.position).join(", ")}). Pass position.` }], isError: true };
+            }
+
+            const before = await prisma.workoutExercise.findUnique({ where: { id: matches[0].id }, select: { targetSets: true, targetReps: true, observation: true } });
+            const after = await prisma.workoutExercise.update({
+                where: { id: matches[0].id },
+                data,
+                select: { targetSets: true, targetReps: true, observation: true, exercise: { select: { id: true, name: true } } },
+            });
+
+            return {
+                content: [{
+                    type: "text" as const,
+                    text: JSON.stringify({ workout: { id: workout.id, name: workout.name }, position: matches[0].position, before, after }, null, 2),
+                }],
+            };
+        }
+    );
 }

@@ -434,6 +434,8 @@ const getExerciseHistoryByWorkout = async (userId: number, workoutId: number, li
                     actualWeight:    true,
                     equipmentWeight: true,
                     rpe:             true,
+                    // Só para mostrar na sessão ("o que eu anotei da última vez"); a prescrição ignora.
+                    userObservation: true,
                 }
             }
         }
@@ -499,6 +501,8 @@ const getGlobalExerciseHistory = async (userId: number, exerciseIds: number[], l
                     actualWeight:    true,
                     equipmentWeight: true,
                     rpe:             true,
+                    // Só para mostrar na sessão ("o que eu anotei da última vez"); a prescrição ignora.
+                    userObservation: true,
                 }
             }
         }

@@ -24,8 +24,8 @@ export function registerCoachPrompts(server: McpServer) {
 I want you to get to know me as my coach.
 
 1. get_athlete_context to see what is already saved, and list_sessions (limit 10) to see how I've actually been training.
-2. Ask me only what is missing or looks outdated, a few questions at a time: goal, experience, days per week, session length, equipment available, limitations or injuries. Use my training history to suggest answers I can just confirm.
-3. Save the profile with update_athlete_profile. Save injuries and relevant context as separate notes with add_coach_note (ask before saving anything sensitive).
+2. Ask me only what is missing or looks outdated, a few questions at a time: goal, experience, days per week, session length (shortest worth it and longest I have), equipment available, limitations or injuries. Use my training history to suggest answers I can just confirm. If there are recent pain mentions, ask about them.
+3. Save the profile with update_athlete_profile and set onboarding_status COMPLETE (or SKIPPED if I'd rather not answer). Save injuries and relevant context as separate notes with add_coach_note (ask before saving anything sensitive).
 4. Finish with a 3-line summary of how you will coach me.
 `),
     );
@@ -42,9 +42,11 @@ Do my weekly training review.
 
 1. get_athlete_context, then get_training_status: sessions this week vs. my usual and my target days, and sets per muscle vs. my usual average and the plan. Point out muscles that got nothing, especially single points of failure.
 2. list_sessions with "from" set to 7 days ago to see what I actually did.
-3. detect_stalls: for each stalled or regressing exercise, say why it likely stalled (RPE, frequency, volume from step 1) and what to do: follow the app's prescription, deload, or swap the exercise (get_exercise_alternatives).
-4. preview_next_session to see what the app will prescribe next.
-5. Reply with: sessions done vs. planned, what went well, what stalled or was skipped, and at most 3 concrete actions for next week (exercise, load, reps), consistent with the app's prescription unless you explain why not. Do not change anything in Plato.
+3. detect_stalls: for each stalled or regressing exercise, check its evidence, say why it likely stalled (RPE, frequency, volume from step 1) and what to do: follow the app's prescription, deload, or swap the exercise (get_exercise_alternatives). Look at adherence too: exercises I keep skipping, weigh-ins.
+4. If there are recent pain mentions, search_observations (pain_only) to see whether it is recurring.
+5. preview_next_session to see what the app will prescribe next.
+6. Reply with: sessions done vs. planned, what went well, what stalled or was skipped, and at most 3 concrete actions for next week (exercise, load, reps), consistent with the app's prescription unless you explain why not.
+7. Act on the actions as my autonomy level allows (coachAutonomy): leave a coach message on the next session with what matters most, and change exercises only if allowed. Tell me exactly what you changed.
 `),
     );
 
@@ -65,11 +67,11 @@ Do my weekly training review.
             return userMessage(`
 Debrief ${target}.
 
-1. analyze_session on it.
-2. list_sessions filtered by the same workout_id to find the previous completed session of that workout, and analyze_session on it too.
-3. Compare exercise by exercise: load, reps and RPE. Flag PRs, regressions and sets marked excludedFromRecords.
-4. preview_next_session with that workout_id for what the app will prescribe next time.
-5. Reply with a score out of 10, what went well, what to watch, and what to aim for next time on each exercise (use the app's prescription). Keep it short and do not change anything in Plato.
+1. analyze_session on it: it already compares each exercise with the previous session of the same workout (vsPrevious) and brings my comments and skipped exercises.
+2. Flag PRs, regressions, skipped exercises, pain in my comments and sets marked excluded.
+3. preview_next_session with that workout_id for what the app will prescribe next time.
+4. Reply with a score out of 10, what went well, what to watch, and what to aim for next time on each exercise (use the app's prescription). Keep it short.
+5. If something should change for next time, leave a coach message on that workout (leave_coach_message). Change the plan only if my autonomy level allows it, and tell me what you changed.
 `);
         },
     );

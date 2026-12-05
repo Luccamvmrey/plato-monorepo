@@ -1,7 +1,7 @@
 import { McpServer } from "@modelcontextprotocol/server";
 import * as z from "zod/v4";
 import { prisma } from "@plato/database";
-import { analyzeExerciseTrend, getProgressionAdvice, type TrendExecution } from "@plato/shared";
+import { analyzeExerciseTrend, getProgressionAdvice, summarizeExecution, type TrendExecution } from "@plato/shared";
 import { getActiveProgramState } from "./programs.js";
 
 const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
@@ -67,6 +67,26 @@ function groupByExercise(sessions: RawSession[]): Map<number, TrendExecution[]> 
     }
 
     return byExercise;
+}
+
+/**
+ * As execuções que sustentam o diagnóstico, para a LLM (e a pessoa) conferirem sem abrir
+ * o histórico: as da sequência travada mais duas anteriores, do mais recente para trás.
+ */
+function stallEvidence(executions: TrendExecution[], stalledSessions: number) {
+    return executions.slice(0, stalledSessions + 2).flatMap((execution) => {
+        const summary = summarizeExecution(execution);
+        if (!summary) return [];
+        const date = new Date(execution.completedAt).toISOString().split("T")[0];
+        return [{
+            date,
+            workWeight: summary.workWeight,
+            ...(summary.equipmentWeight ? { bar: summary.equipmentWeight } : {}),
+            setsAtWorkWeight: summary.setsAtWorkWeight,
+            minReps: summary.minReps,
+            maxRpe: summary.maxRpe,
+        }];
+    });
 }
 
 export function registerProgressionTools(server: McpServer, requireAuth: () => number) {
@@ -160,7 +180,12 @@ export function registerProgressionTools(server: McpServer, requireAuth: () => n
                         targetReps: planned?.targetReps ?? null,
                         adviceHistory: appHistory.get(exerciseId) ?? [],
                     });
-                    problems.push({ ...base, ...trend, loadType: exercise?.loadType ?? null });
+                    problems.push({
+                        ...base,
+                        ...trend,
+                        loadType: exercise?.loadType ?? null,
+                        evidence: stallEvidence(executions.filter((execution) => execution.sets.length > 0), trend.stalledSessions),
+                    });
                 }
             }
 
@@ -178,6 +203,7 @@ export function registerProgressionTools(server: McpServer, requireAuth: () => n
                 insufficientData: insufficient,
                 notes: [
                     "workWeight is the load without the bar, as the app logs and prescribes it; workEquipmentWeight is the bar. Total load = both.",
+                    "evidence lists the executions behind each problem, newest first: the stalled run plus two before it. Check it before blaming the user.",
                     "notInPlan: stalled or regressing exercises that are no longer in their workout (or whose workout is inactive). History only, not an action item.",
                     "e1rm is null for exercises whose load is not purely external (bodyweight, assisted): judge those by stalledSessions only.",
                     "advice is what the app will prescribe in that workout's next session (null when the exercise is no longer in the workout).",

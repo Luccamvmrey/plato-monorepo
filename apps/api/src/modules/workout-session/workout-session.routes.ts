@@ -3,6 +3,7 @@ import { authenticate } from "../../shared/middleware/authMiddleware";
 import * as workoutSessionController from "./workout-session.controller";
 import * as sessionSetController from "./session-set/session-set.controller"
 import * as sessionExerciseController from "./session-exercise/session-exercise.controller"
+import * as coachController from "../user/coach/coach.controller";
 import { validateBody } from "../../shared/middleware/validationMiddleware";
 import { createWorkoutSessionSchema, finishSessionSchema, saveDraftSchema } from "./workout-session.schema";
 import { createSessionSetSchema, updateSessionSetSchema } from "./session-set/session-set.schema";
@@ -23,6 +24,7 @@ router.get("/workout/:id/exercise-history", workoutSessionController.getExercise
 router.get("/workout/:id", workoutSessionController.listByWorkoutId);
 router.get("/exercise/:id", workoutSessionController.listByExerciseId);
 router.get("/:id/exercise-history", workoutSessionController.getSessionExerciseHistory);
+router.get("/:id/coach-messages", coachController.sessionMessages);
 router.get("/:id", workoutSessionController.listById);
 router.post("/", validateBody(createWorkoutSessionSchema), workoutSessionController.create);
 router.post("/:id/finish", validateBody(finishSessionSchema), workoutSessionController.finishSession);

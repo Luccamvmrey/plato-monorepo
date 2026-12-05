@@ -9,19 +9,21 @@ import {
 } from "@/components/ui/dropdown-menu";
 import AlternativesSheet from "@/features/workouts/components/workout-editor/AlternativesSheet.tsx";
 import { useSimpleExerciseCardLogic } from "@/features/workouts/hooks/useSimpleExerciseCardLogic.ts";
-import type { EnrichedExerciseRecord } from "@/features/workouts/workout.types.ts";
+import type { EnrichedExerciseRecord, ExerciseHistoryMap } from "@/features/workouts/workout.types.ts";
 import SessionGroupBadge from "../../components/SessionGroupBadge";
 import ExerciseWeightField from "./ExerciseWeightField";
 import SetTiles from "./SetTiles";
 import SkipExerciseButton from "./SkipExerciseButton";
+import ExerciseNotes from "./ExerciseNotes";
 
 type SimpleActiveExerciseCardProps = {
     record: EnrichedExerciseRecord;
     sessionId: number;
     lastWeight?: number;
+    history?: ExerciseHistoryMap;
 };
 
-const SimpleActiveExerciseCard = ({ record, sessionId, lastWeight }: SimpleActiveExerciseCardProps) => {
+const SimpleActiveExerciseCard = ({ record, sessionId, lastWeight, history }: SimpleActiveExerciseCardProps) => {
     const {
         repLabel,
         showWeight,
@@ -72,6 +74,14 @@ const SimpleActiveExerciseCard = ({ record, sessionId, lastWeight }: SimpleActiv
                     </DropdownMenu>
                 )}
             </div>
+
+            <ExerciseNotes
+                sessionId={sessionId}
+                exerciseId={record.exerciseId}
+                exerciseName={record.exercise.name}
+                observation={record.observation}
+                history={history}
+            />
 
             <SetTiles
                 total={record.effectiveTargetSets}

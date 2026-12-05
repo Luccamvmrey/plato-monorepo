@@ -163,3 +163,5 @@ export {
     REGRESSION_THRESHOLD_PCT,
 } from "./exercise-trends";
 export type { TrendExecution, TrendStatus, ExerciseTrend } from "./exercise-trends";
+export * from "./observations";
+export * from "./adherence";

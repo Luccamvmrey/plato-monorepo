@@ -10,6 +10,7 @@ import { ActiveWorkoutActions } from "@/features/workouts/components/active-work
 import { FinishWorkoutDialog } from "@/features/workouts/components/active-workout/components/dialogs/FinishWorkoutDialog";
 import { CancelWorkoutDialog } from "@/features/workouts/components/active-workout/components/dialogs/CancelWorkoutDialog";
 import { SessionProgress } from "@/features/workouts/components/active-workout/SessionProgress.tsx";
+import { CoachSessionMessage } from "@/features/workouts/components/active-workout/components/CoachSessionMessage.tsx";
 import { InlineErrorBanner } from "@/core/components/InlineErrorBanner";
 import { useKeyboardOpen } from "@/core/hooks/useKeyboardOpen.ts";
 import { cn } from "@/lib/utils.ts";
@@ -104,6 +105,8 @@ const ActiveWorkoutPage = () => {
             )}
 
             <SessionProgress exerciseStack={exerciseStack} />
+
+            <CoachSessionMessage sessionId={activeSession.id} />
 
             <DynamicExerciseStack
                 exerciseStack={exerciseStack}

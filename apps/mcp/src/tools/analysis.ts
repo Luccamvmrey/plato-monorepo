@@ -1,6 +1,7 @@
 import { McpServer } from "@modelcontextprotocol/server";
 import * as z from "zod/v4";
 import { prisma } from "@plato/database";
+import { DIGEST_SESSION_SELECT, bestSet, digestSession, setE1rm } from "../coach/session-digest.js";
 import {
     calculateE1RM,
     calculateTotalVolume,
@@ -12,6 +13,8 @@ import {
     estimateSessionsPerWeek,
     summarizeExecutedVolume,
     EXECUTED_VOLUME_BASELINE_WEEKS,
+    summarizeSkips,
+    summarizeWeighIns,
 } from "@plato/shared";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -22,7 +25,7 @@ export function registerAnalysisTools(server: McpServer, requireAuth: () => numb
         {
             title: "Analyze Session",
             description:
-                "Post-workout analysis of a completed session: total volume (kg), average RPE, duration, estimated 1RM per exercise, and set-by-set breakdown.",
+                "Debrief of one session in a single call: duration, volume, average RPE; per exercise the sets, best set, estimated 1RM, the plan and its observation, the user's comments and whether it was skipped; and the change against the previous completed session of the same workout (best set and e1RM before vs now).",
             inputSchema: z.object({
                 session_id: z.number().describe("Session ID to analyze"),
             }),
@@ -30,71 +33,64 @@ export function registerAnalysisTools(server: McpServer, requireAuth: () => numb
         async ({ session_id }) => {
             const userId = requireAuth();
 
-            const session = await prisma.workoutSession.findUnique({
+            const session = await prisma.workoutSession.findFirst({
                 where: { id: session_id, userId },
-                include: {
-                    workout: { select: { id: true, name: true } },
-                    sessionSet: {
-                        orderBy: { setNumber: "asc" },
-                        include: { exercise: true },
-                    },
-                },
+                select: { ...DIGEST_SESSION_SELECT, workoutId: true },
             });
 
             if (!session) return { content: [{ type: "text" as const, text: "Session not found." }], isError: true };
 
-            const totalVolume = calculateTotalVolume(session.sessionSet);
+            const previous = await prisma.workoutSession.findFirst({
+                where: {
+                    userId,
+                    workoutId: session.workoutId,
+                    completedAt: { not: null, lt: session.completedAt ?? session.startedAt },
+                    id: { not: session.id },
+                },
+                orderBy: { completedAt: "desc" },
+                select: DIGEST_SESSION_SELECT,
+            });
 
-            const rpeValues = session.sessionSet.filter((s) => s.rpe != null).map((s) => s.rpe!);
-            const averageRpe = rpeValues.length > 0 ? Math.round((rpeValues.reduce((a, b) => a + b, 0) / rpeValues.length) * 10) / 10 : null;
+            const digest = digestSession(session);
+            const valid = session.sessionSet.filter((set) => !set.excludedFromRecords);
+            const rpeValues = valid.filter((set) => set.rpe != null).map((set) => set.rpe!);
 
-            let durationMinutes: number | null = null;
-            if (session.completedAt) {
-                durationMinutes = Math.round((session.completedAt.getTime() - session.startedAt.getTime()) / 60000);
-            }
-
-            const exerciseMap = new Map<number, { name: string; sets: typeof session.sessionSet }>();
-            for (const set of session.sessionSet) {
-                if (!exerciseMap.has(set.exerciseId)) {
-                    exerciseMap.set(set.exerciseId, { name: set.exercise.name, sets: [] });
-                }
-                exerciseMap.get(set.exerciseId)!.sets.push(set);
-            }
-
-            const exerciseSummaries = Array.from(exerciseMap.entries()).map(([exerciseId, { name, sets }]) => {
-                const bestSet = sets.reduce((best, s) => {
-                    const load = externalLoad(s);
-                    const bestLoad = externalLoad(best);
-                    return load > bestLoad ? s : best;
-                });
-
-                // `externalLoad` já soma a barra: passá-la de novo a calculateE1RM contava duas vezes.
-                const load = externalLoad(bestSet);
-                const e1rm = load > 0 && bestSet.actualReps > 0 && bestSet.rpe != null
-                    ? calculateE1RM(load, bestSet.actualReps, bestSet.rpe)
+            const bestOf = (sets: typeof session.sessionSet) => {
+                const best = bestSet(sets);
+                return best
+                    ? { weight: best.actualWeight, bar: best.equipmentWeight || undefined, reps: best.actualReps, rpe: best.rpe, e1rm: setE1rm(best) }
                     : null;
+            };
 
-                const volume = sets.reduce((sum, s) => sum + setVolume(s), 0);
-
+            const exercises = digest.exercises.map((exercise) => {
+                const now = bestOf(session.sessionSet.filter((set) => set.exerciseId === exercise.exerciseId));
+                const before = previous ? bestOf(previous.sessionSet.filter((set) => set.exerciseId === exercise.exerciseId)) : null;
                 return {
-                    exerciseId,
-                    name,
-                    sets: sets.length,
-                    volume: Math.round(volume),
-                    bestSet: { weight: load, reps: bestSet.actualReps, rpe: bestSet.rpe },
-                    estimatedE1RM: e1rm ? Math.round(e1rm * 10) / 10 : null,
+                    ...exercise,
+                    bestSet: now,
+                    vsPrevious: now && before
+                        ? {
+                            before,
+                            loadChange: Math.round(((now.weight ?? 0) + (now.bar ?? 0) - (before.weight ?? 0) - (before.bar ?? 0)) * 10) / 10,
+                            repsChange: now.reps - before.reps,
+                            e1rmChange: now.e1rm !== null && before.e1rm !== null ? Math.round((now.e1rm - before.e1rm) * 10) / 10 : null,
+                        }
+                        : null,
                 };
             });
 
             const result = {
-                sessionId: session.id,
-                workout: session.workout?.name ?? "Unknown",
-                date: session.startedAt.toISOString().split("T")[0],
-                durationMinutes,
-                totalVolume: Math.round(totalVolume),
-                totalSets: session.sessionSet.length,
-                averageRpe,
-                exercises: exerciseSummaries,
+                ...digest,
+                totalVolume: Math.round(calculateTotalVolume(valid)),
+                totalSets: valid.length,
+                averageRpe: rpeValues.length ? Math.round((rpeValues.reduce((a, b) => a + b, 0) / rpeValues.length) * 10) / 10 : null,
+                exercises,
+                skippedExercises: exercises.filter((exercise) => exercise.skipped).map((exercise) => exercise.name),
+                previousSession: previous ? { id: previous.id, date: digestSession(previous).date } : null,
+                notes: [
+                    "weight excludes the bar; bar is the bar weight. Total load = weight + bar. loadChange compares totals.",
+                    "Sets marked excluded are known-bad entries and are left out of totals, best set and comparison.",
+                ],
             };
 
             return { content: [{ type: "text" as const, text: JSON.stringify(result, null, 2) }] };
@@ -173,7 +169,7 @@ export function registerAnalysisTools(server: McpServer, requireAuth: () => numb
         {
             title: "Get Training Status",
             description:
-                "What the user's training actually looked like recently, per target muscle, in sets: last 7 days, last 72h (still recovering), and the weekly average of the previous 4 weeks (null when there is not enough history). Compared with the active program's planned sets per cycle and the profile's days per week. Use it for weekly reviews and before changing volume.",
+                "What the user's training actually looked like recently, per target muscle, in sets: last 7 days, last 72h (still recovering), and the weekly average of the previous 4 weeks (null when there is not enough history). Compared with the active program's planned sets per cycle and the profile's days per week. Also adherence: exercises the user keeps skipping and how often they weigh in. Use it for weekly reviews and before changing volume.",
             inputSchema: z.object({}),
         },
         async () => {
@@ -181,7 +177,7 @@ export function registerAnalysisTools(server: McpServer, requireAuth: () => numb
             const now = Date.now();
             const windowStart = new Date(now - (EXECUTED_VOLUME_BASELINE_WEEKS + 1) * 7 * DAY_MS);
 
-            const [sessions, firstSession, lastSession, profile, program] = await Promise.all([
+            const [sessions, firstSession, lastSession, profile, program, weighIns] = await Promise.all([
                 prisma.workoutSession.findMany({
                     where: { userId, completedAt: { gte: windowStart } },
                     select: {
@@ -189,6 +185,11 @@ export function registerAnalysisTools(server: McpServer, requireAuth: () => numb
                         trackingMode: true,
                         sessionSet: {
                             select: { excludedFromRecords: true, exercise: { select: { targetMuscle: true } } },
+                        },
+                        // Só o que foi prescrito: exercício adicionado na hora não tem como ser "pulado".
+                        sessionExercise: {
+                            where: { origin: "PRESCRIBED" },
+                            select: { exerciseId: true, skipped: true, exercise: { select: { name: true } } },
                         },
                     },
                 }),
@@ -223,6 +224,10 @@ export function registerAnalysisTools(server: McpServer, requireAuth: () => numb
                             },
                         },
                     },
+                }),
+                prisma.bodyWeightLog.findMany({
+                    where: { userId, measuredAt: { gte: windowStart } },
+                    select: { measuredAt: true },
                 }),
             ]);
 
@@ -270,8 +275,20 @@ export function registerAnalysisTools(server: McpServer, requireAuth: () => numb
                         singlePointOfFailure: singlePoints.includes(m.muscle),
                     };
                 }),
+                adherence: {
+                    windowWeeks: EXECUTED_VOLUME_BASELINE_WEEKS + 1,
+                    skippedExercises: summarizeSkips(
+                        sessions.flatMap((session) => session.sessionExercise.map((entry) => ({
+                            exerciseId: entry.exerciseId,
+                            name: entry.exercise.name,
+                            skipped: entry.skipped,
+                        }))),
+                    ),
+                    weighIns: summarizeWeighIns(weighIns.map((log) => log.measuredAt), { now }),
+                },
                 notes: [
                     "Sets count only each exercise's target muscle, as in the planned volume.",
+                    "adherence.skippedExercises lists only exercises skipped at least once; an exercise skipped often is a candidate to swap or move, not to nag about.",
                     "plannedSetsPerCycle is for one full pass through the program, not per week.",
                 ],
             };
