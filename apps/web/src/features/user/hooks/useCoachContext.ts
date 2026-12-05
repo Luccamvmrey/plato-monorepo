@@ -8,7 +8,6 @@ import type {
 } from "@plato/database/generated/prisma/enums";
 import { EQUIPMENT_LABEL } from "@/features/workouts/utils/movement";
 import {
-    COACH_AUTONOMY_OPTIONS,
     COACH_NOTE_CATEGORY_LABEL,
     EXPERIENCE_LABEL,
     TRAINING_GOAL_LABEL,
@@ -110,7 +109,6 @@ export const useCoachContext = () => {
         profileRows,
         notes,
         autonomy,
-        autonomyDescription: COACH_AUTONOMY_OPTIONS.find((option) => option.value === autonomy)?.description ?? null,
         setAutonomy: autonomyMutation.mutate,
         hasAutonomyError: autonomyMutation.isError,
     };

@@ -34,18 +34,18 @@ export type CoachAutonomyLevel = "ASK" | "ADJUST" | "FULL";
 export const COACH_AUTONOMY_OPTIONS: ReadonlyArray<{ value: CoachAutonomyLevel; label: string; description: string }> = [
     {
         value: "ASK",
-        label: "Pergunta",
-        description: "A IA propõe e só muda seus treinos depois do seu OK. Recados para a próxima sessão ela pode deixar.",
+        label: "Pergunta antes",
+        description: "Propõe e só muda seus treinos depois do seu OK.",
     },
     {
         value: "ADJUST",
-        label: "Ajusta",
-        description: "A IA ajusta séries, repetições e observações sozinha e te conta o que mudou. Trocar exercício ainda pede OK.",
+        label: "Ajusta sozinha",
+        description: "Muda séries, repetições e observações e te conta. Trocar exercício ainda pede OK.",
     },
     {
         value: "FULL",
         label: "Livre",
-        description: "A IA também troca exercícios e reorganiza treinos sozinha. Nunca apaga nada e sempre te conta o que mudou.",
+        description: "Também troca exercícios e reorganiza treinos. Nunca apaga nada e sempre te conta.",
     },
 ];
 

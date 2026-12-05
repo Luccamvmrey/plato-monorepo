@@ -9,7 +9,7 @@ import { COACH_AUTONOMY_OPTIONS } from "../coach-labels";
  * ela). A autonomia é o contrário: só a pessoa muda, aqui, e a IA apenas lê.
  */
 export const CoachContextCard = () => {
-    const { isLoaded, profileRows, notes, autonomy, autonomyDescription, setAutonomy, hasAutonomyError } = useCoachContext();
+    const { isLoaded, profileRows, notes, autonomy, setAutonomy, hasAutonomyError } = useCoachContext();
 
     if (!isLoaded) return null;
 
@@ -25,25 +25,41 @@ export const CoachContextCard = () => {
             <div className="flex flex-col gap-2 px-4 py-3 border-t border-border">
                 <p id="coach-autonomy-label" className="text-[14px] font-medium">O que ela pode fazer sozinha</p>
 
-                <div role="radiogroup" aria-labelledby="coach-autonomy-label" className="grid grid-cols-3 gap-1 rounded-lg bg-muted p-1">
-                    {COACH_AUTONOMY_OPTIONS.map((option) => (
-                        <button
-                            key={option.value}
-                            type="button"
-                            role="radio"
-                            aria-checked={autonomy === option.value}
-                            onClick={() => setAutonomy(option.value)}
-                            className={cn(
-                                "h-10 rounded-md text-[14px] font-medium transition-colors",
-                                autonomy === option.value ? "bg-card text-foreground" : "text-muted-foreground"
-                            )}
-                        >
-                            {option.label}
-                        </button>
-                    ))}
+                {/* Lista e não segmentado: com três níveis e um texto que muda o sentido
+                    de cada um, três botões lado a lado não cabem em 375px e escondem a
+                    diferença entre eles. Recados ela deixa em qualquer nível. */}
+                <div role="radiogroup" aria-labelledby="coach-autonomy-label" className="flex flex-col gap-2">
+                    {COACH_AUTONOMY_OPTIONS.map((option) => {
+                        const selected = autonomy === option.value;
+                        return (
+                            <button
+                                key={option.value}
+                                type="button"
+                                role="radio"
+                                aria-checked={selected}
+                                onClick={() => setAutonomy(option.value)}
+                                className={cn(
+                                    "flex items-start gap-3 rounded-lg border px-3 py-3 text-left transition-colors",
+                                    selected ? "border-primary/40 bg-muted/50" : "border-border"
+                                )}
+                            >
+                                <span
+                                    aria-hidden
+                                    className={cn(
+                                        "mt-0.5 size-4 shrink-0 rounded-full border flex items-center justify-center",
+                                        selected ? "border-primary" : "border-muted-foreground/50"
+                                    )}
+                                >
+                                    {selected && <span className="size-2 rounded-full bg-primary" />}
+                                </span>
+                                <span className="flex flex-col gap-0.5 min-w-0">
+                                    <span className="text-[14px] font-medium">{option.label}</span>
+                                    <span className="text-[13px] text-muted-foreground">{option.description}</span>
+                                </span>
+                            </button>
+                        );
+                    })}
                 </div>
-
-                {autonomyDescription && <p className="text-[13px] text-muted-foreground">{autonomyDescription}</p>}
 
                 {hasAutonomyError && <InlineErrorBanner message="Não foi possível salvar. Tente novamente." />}
             </div>
