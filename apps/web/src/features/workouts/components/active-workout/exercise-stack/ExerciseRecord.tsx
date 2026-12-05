@@ -106,7 +106,7 @@ const ExerciseRecord = ({
                     transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
                 >
                     {isSimple
-                        ? <SimpleActiveExerciseCard record={record} sessionId={sessionId} lastWeight={lastWeight} />
+                        ? <SimpleActiveExerciseCard record={record} sessionId={sessionId} lastWeight={lastWeight} history={history} />
                         : <ActiveExerciseCard record={record} sessionId={sessionId} history={history} />}
                 </motion.div>
             );

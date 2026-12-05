@@ -9,6 +9,7 @@ import { RpeSelector } from "../../components/RpeSelector";
 import { ProgressionChip } from "../../components/ProgressionChip";
 import SessionGroupBadge from "../../components/SessionGroupBadge";
 import SkipExerciseButton from "./SkipExerciseButton";
+import ExerciseNotes from "./ExerciseNotes";
 import { Textarea } from "@/components/ui/textarea";
 import {
     DropdownMenu,
@@ -190,6 +191,13 @@ const ActiveExerciseCard = ({ record, sessionId, history }: ActiveExerciseCardPr
                     <span className="text-[12px] leading-snug text-muted-foreground line-clamp-2">
                         {advice.reason}
                     </span>
+                    <ExerciseNotes
+                        sessionId={sessionId}
+                        exerciseId={record.exerciseId}
+                        exerciseName={record.exercise.name}
+                        observation={record.observation}
+                        history={history}
+                    />
                 </div>
 
                 {/* CARGA + REPS inputs */}

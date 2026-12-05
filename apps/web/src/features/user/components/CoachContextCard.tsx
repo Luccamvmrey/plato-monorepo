@@ -1,22 +1,51 @@
+import { InlineErrorBanner } from "@/core/components/InlineErrorBanner";
+import { cn } from "@/lib/utils";
 import { useCoachContext } from "../hooks/useCoachContext";
+import { COACH_AUTONOMY_OPTIONS } from "../coach-labels";
 
 /**
- * O que a IA conectada pelo MCP sabe sobre a pessoa. Só leitura: perfil e notas são
- * escritos pela IA, e a forma de corrigir é pedir a ela. Mostrar aqui é o que impede
- * o coach de guardar coisas que a pessoa nunca vê.
+ * O que a IA conectada pelo MCP sabe sobre a pessoa e quanto ela pode mudar sozinha.
+ * Perfil e notas são só leitura (quem escreve é a IA, e a forma de corrigir é pedir a
+ * ela). A autonomia é o contrário: só a pessoa muda, aqui, e a IA apenas lê.
  */
 export const CoachContextCard = () => {
-    const { profileRows, notes, hasContent } = useCoachContext();
+    const { isLoaded, profileRows, notes, autonomy, autonomyDescription, setAutonomy, hasAutonomyError } = useCoachContext();
 
-    if (!hasContent) return null;
+    if (!isLoaded) return null;
 
     return (
         <section className="mx-4 mb-4 bg-card border border-border rounded-xl">
             <div className="px-4 pt-4 pb-2">
-                <h2 className="text-[15px] font-medium tracking-[-0.02em]">O que o coach sabe</h2>
+                <h2 className="text-[15px] font-medium tracking-[-0.02em]">Coach</h2>
                 <p className="text-[13px] text-muted-foreground mt-0.5">
-                    Guardado pela IA conectada ao Plato. Para mudar algo, peça a ela.
+                    A IA conectada ao Plato. O perfil e as anotações são dela: para mudar algo, peça a ela.
                 </p>
+            </div>
+
+            <div className="flex flex-col gap-2 px-4 py-3 border-t border-border">
+                <p id="coach-autonomy-label" className="text-[14px] font-medium">O que ela pode fazer sozinha</p>
+
+                <div role="radiogroup" aria-labelledby="coach-autonomy-label" className="grid grid-cols-3 gap-1 rounded-lg bg-muted p-1">
+                    {COACH_AUTONOMY_OPTIONS.map((option) => (
+                        <button
+                            key={option.value}
+                            type="button"
+                            role="radio"
+                            aria-checked={autonomy === option.value}
+                            onClick={() => setAutonomy(option.value)}
+                            className={cn(
+                                "h-10 rounded-md text-[14px] font-medium transition-colors",
+                                autonomy === option.value ? "bg-card text-foreground" : "text-muted-foreground"
+                            )}
+                        >
+                            {option.label}
+                        </button>
+                    ))}
+                </div>
+
+                {autonomyDescription && <p className="text-[13px] text-muted-foreground">{autonomyDescription}</p>}
+
+                {hasAutonomyError && <InlineErrorBanner message="Não foi possível salvar. Tente novamente." />}
             </div>
 
             {profileRows.length > 0 && (
