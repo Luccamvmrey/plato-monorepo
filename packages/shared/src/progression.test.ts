@@ -50,6 +50,7 @@ describe("summarizeExecution", () => {
             maxRpe: 9,
             equipmentWeight: 0,
             setsAtWorkWeight: 1,
+            totalReps: 6,
         });
     });
 
@@ -205,6 +206,33 @@ describe("getProgressionAdvice", () => {
         expect(advice.suggestedWeight).toBe(0);
         expect(advice.suggestedReps).toBe(TARGET - 2);
         expect(advice.reason).not.toContain("recue para");
+    });
+
+    it("mesma primeira série mas mais reps no total não é estagnação", () => {
+        const advice = getProgressionAdvice(
+            [
+                execution([90, 12, 9], [90, 13, 9], [90, 14, 9]),
+                execution([90, 12, 9], [90, 12, 9], [90, 13, 9]),
+                execution([90, 12, 9], [90, 12, 9], [90, 12, 9]),
+            ],
+            12,
+        );
+
+        expect(advice.stalledSessions).toBe(1);
+        expect(advice.verdict).not.toBe("DELOAD");
+    });
+
+    it("um set a mais com as mesmas reps não quebra a estagnação", () => {
+        const advice = getProgressionAdvice(
+            [
+                execution([60, 8, 9], [60, 8, 9]),
+                execution([60, 8, 9]),
+                execution([60, 8, 9]),
+            ],
+            8,
+        );
+
+        expect(advice.stalledSessions).toBe(3);
     });
 
     it("travado mas a RPE 8 não é deload", () => {

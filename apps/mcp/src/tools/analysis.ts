@@ -17,6 +17,9 @@ import {
     summarizeWeighIns,
 } from "@plato/shared";
 
+/** Acima disso (fração da carga total anterior), a comparação provavelmente não é de igual para igual. */
+const MAX_PLAUSIBLE_LOAD_CHANGE = 0.3;
+
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 export function registerAnalysisTools(server: McpServer, requireAuth: () => number) {
@@ -62,9 +65,23 @@ export function registerAnalysisTools(server: McpServer, requireAuth: () => numb
                     : null;
             };
 
+            /**
+             * Carga total mudou demais (ou a barra entrou/saiu) de uma sessão para a outra:
+             * quase sempre é o jeito de registrar que mudou (por halter × total, com × sem
+             * barra), não força. 22 kg por halter contra "40 kg + barra 20" não é regressão.
+             */
+            const loggingMayDiffer = (now: { weight: number | null; bar?: number }, before: { weight: number | null; bar?: number }) => {
+                const totalNow = (now.weight ?? 0) + (now.bar ?? 0);
+                const totalBefore = (before.weight ?? 0) + (before.bar ?? 0);
+                if (Boolean(now.bar) !== Boolean(before.bar)) return true;
+                if (totalNow === 0 || totalBefore === 0) return totalNow !== totalBefore;
+                return Math.abs(totalNow - totalBefore) / totalBefore > MAX_PLAUSIBLE_LOAD_CHANGE;
+            };
+
             const exercises = digest.exercises.map((exercise) => {
                 const now = bestOf(session.sessionSet.filter((set) => set.exerciseId === exercise.exerciseId));
                 const before = previous ? bestOf(previous.sessionSet.filter((set) => set.exerciseId === exercise.exerciseId)) : null;
+                const comparable = now && before ? !loggingMayDiffer(now, before) : null;
                 return {
                     ...exercise,
                     bestSet: now,
@@ -74,6 +91,8 @@ export function registerAnalysisTools(server: McpServer, requireAuth: () => numb
                             loadChange: Math.round(((now.weight ?? 0) + (now.bar ?? 0) - (before.weight ?? 0) - (before.bar ?? 0)) * 10) / 10,
                             repsChange: now.reps - before.reps,
                             e1rmChange: now.e1rm !== null && before.e1rm !== null ? Math.round((now.e1rm - before.e1rm) * 10) / 10 : null,
+                            comparable,
+                            ...(comparable ? {} : { warning: "Load changed too much between sessions (or the bar appeared/disappeared): the logging convention probably changed (per dumbbell vs total, with vs without bar). Do not read this as a strength change; ask the user." }),
                         }
                         : null,
                 };
@@ -90,6 +109,7 @@ export function registerAnalysisTools(server: McpServer, requireAuth: () => numb
                 notes: [
                     "weight excludes the bar; bar is the bar weight. Total load = weight + bar. loadChange compares totals.",
                     "Sets marked excluded are known-bad entries and are left out of totals, best set and comparison.",
+                    "vsPrevious.comparable false means the change is too large to be real progress or regression; trust the warning over the numbers.",
                 ],
             };
 

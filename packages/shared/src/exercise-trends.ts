@@ -41,7 +41,11 @@ export interface ExerciseTrend {
     e1rmEnd: number | null;
     e1rmChangePct: number | null;
     /** O que o app vai prescrever na próxima sessão. Null sem `targetReps`. */
-    advice: { verdict: ProgressionVerdict; suggestedWeight: number | null; reason: string } | null;
+    /**
+     * O que o app vai prescrever. `stalledSessions` aqui é a contagem do app, sobre o
+     * histórico dele (as últimas sessões do treino), e pode diferir da contagem da janela.
+     */
+    advice: { verdict: ProgressionVerdict; suggestedWeight: number | null; reason: string; stalledSessions: number } | null;
 }
 
 export const MIN_TREND_EXECUTIONS = 3;
@@ -117,7 +121,7 @@ export const analyzeExerciseTrend = (
         e1rmEnd: e1rmEnd !== null ? round1(e1rmEnd) : null,
         e1rmChangePct,
         advice: advice
-            ? { verdict: advice.verdict, suggestedWeight: advice.suggestedWeight, reason: advice.reason }
+            ? { verdict: advice.verdict, suggestedWeight: advice.suggestedWeight, reason: advice.reason, stalledSessions: advice.stalledSessions }
             : null,
     };
 };

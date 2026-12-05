@@ -84,6 +84,7 @@ function stallEvidence(executions: TrendExecution[], stalledSessions: number) {
             ...(summary.equipmentWeight ? { bar: summary.equipmentWeight } : {}),
             setsAtWorkWeight: summary.setsAtWorkWeight,
             minReps: summary.minReps,
+            totalReps: summary.totalReps,
             maxRpe: summary.maxRpe,
         }];
     });
@@ -95,7 +96,7 @@ export function registerProgressionTools(server: McpServer, requireAuth: () => n
         {
             title: "Detect Stalls",
             description:
-                "Find exercises that stopped progressing. Each exercise is analyzed within its workout (same scope as the app's load progression). Problems come first, in detail: STALLED (3+ sessions at the same load without gaining reps) and REGRESSING (best estimated 1RM down 5%+ between the oldest and newest third of the window), with what the app will prescribe next time. Progressing exercises come as a compact list.",
+                "Find exercises that stopped progressing. Each exercise is analyzed within its workout (same scope as the app's load progression). Problems come first, in detail: STALLED (3+ sessions at the same load without gaining reps: neither the lowest set nor the total) and REGRESSING (best estimated 1RM down 5%+ between the oldest and newest third of the window), with what the app will prescribe next time. Progressing exercises (estimated 1RM up) and stable ones (flat or slightly down, not yet a problem) come as compact lists.",
             inputSchema: z.object({
                 weeks: z.number().int().min(2).max(16).optional().describe("Window in weeks (default 8)"),
             }),
@@ -140,6 +141,8 @@ export function registerProgressionTools(server: McpServer, requireAuth: () => n
 
             const problems = [];
             const progressing = [];
+            // Sem estagnação nem queda de 5%+, mas também sem subir: não é progresso.
+            const stable = [];
             // Exercício que saiu do treino não vai ser prescrito de novo: estagnação dele é
             // história, não ação. Fica numa lista curta, longe dos problemas.
             const notInPlan = [];
@@ -166,7 +169,9 @@ export function registerProgressionTools(server: McpServer, requireAuth: () => n
                         continue;
                     }
                     if (preview.status === "PROGRESSING") {
-                        progressing.push({ ...base, e1rmChangePct: preview.e1rmChangePct, workWeight: preview.workWeight, workEquipmentWeight: preview.workEquipmentWeight });
+                        const entry = { ...base, e1rmChangePct: preview.e1rmChangePct, workWeight: preview.workWeight, workEquipmentWeight: preview.workEquipmentWeight };
+                        if (preview.e1rmChangePct !== null && preview.e1rmChangePct <= 0) stable.push(entry);
+                        else progressing.push(entry);
                         continue;
                     }
                     if (!planned || !workout.isActive) {
@@ -199,6 +204,7 @@ export function registerProgressionTools(server: McpServer, requireAuth: () => n
                 sessionsInWindow: sessions.length,
                 problems,
                 progressing,
+                stable,
                 notInPlan,
                 insufficientData: insufficient,
                 notes: [
@@ -206,7 +212,8 @@ export function registerProgressionTools(server: McpServer, requireAuth: () => n
                     "evidence lists the executions behind each problem, newest first: the stalled run plus two before it. Check it before blaming the user.",
                     "notInPlan: stalled or regressing exercises that are no longer in their workout (or whose workout is inactive). History only, not an action item.",
                     "e1rm is null for exercises whose load is not purely external (bodyweight, assisted): judge those by stalledSessions only.",
-                    "advice is what the app will prescribe in that workout's next session (null when the exercise is no longer in the workout).",
+                    "advice is what the app will prescribe in that workout's next session (null when the exercise is no longer in the workout). advice.stalledSessions is the app's own count over its recent history of that workout and is the number its reason text uses; the top-level stalledSessions counts over this window. Quote the one that matches the text you cite.",
+                    "stable: no stall and no 5%+ drop, but estimated 1RM flat or slightly down. Worth watching, not yet a problem.",
                 ],
             };
 

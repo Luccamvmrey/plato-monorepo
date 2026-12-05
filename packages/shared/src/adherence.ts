@@ -14,18 +14,17 @@ export interface ExerciseSkipRate {
     name: string;
     prescribed: number;
     skipped: number;
-    /** 0 a 1, uma casa. */
+    /** 0 a 1, duas casas. */
     skipRate: number;
 }
 
-/** A partir de quantas prescrições a taxa de pulo diz alguma coisa. */
-export const MIN_PRESCRIPTIONS_FOR_SKIP_RATE = 2;
-
 const round1 = (value: number) => Math.round(value * 10) / 10;
+const round2 = (value: number) => Math.round(value * 100) / 100;
 
 /**
- * Taxa de pulo por exercício, só dos que foram pulados ao menos uma vez e prescritos
- * vezes o bastante. Do mais pulado para o menos.
+ * Taxa de pulo por exercício, só dos que foram pulados ao menos uma vez. Sem mínimo de
+ * prescrições: um pulo em uma prescrição é informação, e `prescribed` diz o tamanho da
+ * amostra. Do mais pulado para o menos.
  */
 export const summarizeSkips = (entries: readonly PrescribedEntry[]): ExerciseSkipRate[] => {
     const byExercise = new Map<number, ExerciseSkipRate>();
@@ -39,8 +38,8 @@ export const summarizeSkips = (entries: readonly PrescribedEntry[]): ExerciseSki
     }
 
     return [...byExercise.values()]
-        .filter((rate) => rate.skipped > 0 && rate.prescribed >= MIN_PRESCRIPTIONS_FOR_SKIP_RATE)
-        .map((rate) => ({ ...rate, skipRate: round1(rate.skipped / rate.prescribed) }))
+        .filter((rate) => rate.skipped > 0)
+        .map((rate) => ({ ...rate, skipRate: round2(rate.skipped / rate.prescribed) }))
         .sort((a, b) => b.skipRate - a.skipRate || b.skipped - a.skipped);
 };
 
@@ -64,7 +63,8 @@ export const summarizeWeighIns = (
 
     return {
         lastWeighInAt: last,
-        daysSinceLastWeighIn: last ? Math.floor((now - last.getTime()) / DAY_MS) : null,
+        // Pesagem só com data é gravada ao meio-dia UTC: de madrugada ela fica "no futuro".
+        daysSinceLastWeighIn: last ? Math.max(0, Math.floor((now - last.getTime()) / DAY_MS)) : null,
         weighInsInWindow: inWindow,
         perWeek: round1(inWindow / (windowDays / 7)),
     };

@@ -25,6 +25,28 @@ export const mentionsPain = (text: string): boolean => {
     return false;
 };
 
+/** Partes do corpo, sem acento, com o nome canônico. Sinônimos caem no mesmo nome. */
+const BODY_PARTS: readonly [string, RegExp][] = [
+    ["ombro", /\bombros?\b|\bmanguito|\bdeltoide/],
+    ["cotovelo", /\bcotovelos?\b|\bepicondil/],
+    ["punho", /\bpunhos?\b|\bpulsos?\b/],
+    ["mao", /\bmaos?\b|\bdedos?\b/],
+    ["joelho", /\bjoelhos?\b|\bpatela|\bmenisco/],
+    ["lombar", /\blombar|\bcostas\b|\bcoluna\b/],
+    ["pescoco", /\bpescoco\b|\bcervical|\btrapezio/],
+    ["quadril", /\bquadris?\b|\bvirilha|\bgluteos?\b/],
+    ["tornozelo", /\btornozelos?\b|\bcalcanhar|\baquiles/],
+    ["peito", /\bpeito(?:ral)?\b/],
+    ["posterior", /\bposterior(?:es)?\b|\bisquiotibia/],
+    ["panturrilha", /\bpanturrilhas?\b/],
+];
+
+/** Partes do corpo citadas num texto, pelo nome canônico ("pulso" vira "punho"). */
+export const bodyPartsIn = (text: string): string[] => {
+    const normalized = normalize(text);
+    return BODY_PARTS.filter(([, pattern]) => pattern.test(normalized)).map(([name]) => name);
+};
+
 /**
  * Comentários distintos, na ordem em que apareceram. Um comentário que é prefixo de
  * outro (a mesma nota, depois aumentada) dá lugar à versão maior.

@@ -30,6 +30,8 @@ export interface ExecutionSummary {
     maxRpe: number;
     equipmentWeight: number;
     setsAtWorkWeight: number;
+    /** Soma das reps nos sets da carga de trabalho. */
+    totalReps: number;
 }
 
 /** O mínimo que a prescrição precisa saber de um set já registrado. */
@@ -87,6 +89,7 @@ export const summarizeExecution = (execution: ProgressionExecution): ExecutionSu
         maxRpe:           Math.max(...workSets.map(set => set.rpe)),
         equipmentWeight:  workSets[0].equipmentWeight ?? 0,
         setsAtWorkWeight: workSets.length,
+        totalReps:        workSets.reduce((sum, set) => sum + set.actualReps, 0),
     };
 };
 
@@ -121,7 +124,11 @@ export const inferIncrement = (summaries: ExecutionSummary[], workWeight: number
 
 /**
  * Quantas execuções consecutivas, da mais recente para trás, usaram a mesma carga
- * sem melhorar as reps mínimas. É o sinal de estagnação que justifica o deload.
+ * sem melhorar. É o sinal de estagnação que justifica o deload.
+ *
+ * Melhorar é subir as reps mínimas OU o total de reps na carga com o mesmo número de
+ * sets (um set a mais com as mesmas reps é volume, não progressão de carga). Só as mínimas não bastava: 12-12-13 → 12-13-14 (37 → 39) é
+ * progresso dentro da faixa, e a primeira série igual contava como travado.
  */
 export const countStall = (summaries: ExecutionSummary[], workWeight: number): number => {
     let stalled = 0;
@@ -132,7 +139,9 @@ export const countStall = (summaries: ExecutionSummary[], workWeight: number): n
 
         const older = summaries[i + 1];
         if (!older || older.workWeight !== workWeight) break;
-        if (summaries[i].minReps > older.minReps) break;
+        const improved = summaries[i].minReps > older.minReps
+            || (summaries[i].totalReps > older.totalReps && summaries[i].setsAtWorkWeight === older.setsAtWorkWeight);
+        if (improved) break;
     }
 
     return stalled;
