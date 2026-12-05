@@ -30,5 +30,7 @@ export {
     TrainingGoal,
     ExperienceLevel,
     CoachNoteCategory,
+    OnboardingStatus,
+    CoachAutonomy,
 } from "./generated/prisma/enums";
 export { Prisma } from "./generated/prisma/client";
