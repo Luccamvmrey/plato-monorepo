@@ -189,7 +189,24 @@ export const getProgressionAdvice = (
 
     // 2. Travado e caro: recuar é a única saída que reconstrói.
     if (stalledSessions >= 3 && last.maxRpe >= 9) {
-        const deloadWeight = roundToIncrement(last.workWeight * 0.9, increment);
+        // Sem carga para tirar (peso corporal puro): o recuo é de reps, não de peso.
+        if (last.workWeight <= 0) {
+            const easierReps = Math.max(1, repRange.min - 2);
+            return {
+                ...base,
+                verdict: "DELOAD",
+                suggestedWeight: 0,
+                suggestedReps: easierReps,
+                reason: `${stalledSessions} sessões travado sem carga a RPE ${last.maxRpe} — faça ${easierReps} reps com folga para recuperar.`,
+            };
+        }
+
+        // 10% arredondado ao incremento pode voltar à carga atual (20 kg com degrau de
+        // 5 kg dá 18 → 20). Aí o recuo é de um degrau inteiro, senão o deload não recua.
+        const tenPercent = roundToIncrement(last.workWeight * 0.9, increment);
+        const deloadWeight = tenPercent < last.workWeight
+            ? tenPercent
+            : Math.max(0, roundToIncrement(last.workWeight - increment, increment));
         return {
             ...base,
             verdict: "DELOAD",
@@ -272,7 +289,7 @@ export const advanceAdvice = (
     const done = `Set ${setNumber}: ${set.actualReps} reps a RPE ${set.rpe}`;
 
     // 1. Falhou e saiu caro: recua um incremento para salvar o resto do exercício.
-    if (set.rpe >= 10 && set.actualReps < repRange.min) {
+    if (set.rpe >= 10 && set.actualReps < repRange.min && set.actualWeight > 0) {
         const deloadWeight = Math.max(0, roundToIncrement(set.actualWeight - increment, increment));
         return {
             ...base,

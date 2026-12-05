@@ -175,6 +175,38 @@ describe("getProgressionAdvice", () => {
         expect(advice.stalledSessions).toBe(3);
     });
 
+    it("deload que arredondaria de volta à carga atual desce um degrau", () => {
+        // Degrau de 5 kg (15 → 20): 10% de 20 é 18, que arredonda para 20.
+        const advice = getProgressionAdvice(
+            [execution([20, 15, 9]), execution([20, 15, 9]), execution([20, 15, 9]), execution([15, 15, 9])],
+            15,
+        );
+
+        expect(advice.verdict).toBe("DELOAD");
+        expect(advice.suggestedWeight).toBe(15);
+    });
+
+    it("deload de 1 kg de carga extra vai para zero", () => {
+        const advice = getProgressionAdvice(
+            [execution([1, 8, 9]), execution([1, 8, 9]), execution([1, 8, 9])],
+            TARGET,
+        );
+
+        expect(advice.suggestedWeight).toBe(0);
+    });
+
+    it("travado sem carga nenhuma: o deload é de reps", () => {
+        const advice = getProgressionAdvice(
+            [execution([0, 8, 9]), execution([0, 8, 9]), execution([0, 8, 9])],
+            TARGET,
+        );
+
+        expect(advice.verdict).toBe("DELOAD");
+        expect(advice.suggestedWeight).toBe(0);
+        expect(advice.suggestedReps).toBe(TARGET - 2);
+        expect(advice.reason).not.toContain("recue para");
+    });
+
     it("travado mas a RPE 8 não é deload", () => {
         const advice = getProgressionAdvice(
             [execution([60, 8, 8]), execution([60, 8, 8]), execution([60, 8, 8])],
@@ -210,6 +242,13 @@ describe("advanceAdvice e buildAdviceChain", () => {
 
         expect(next.verdict).toBe("DELOAD");
         expect(next.suggestedWeight).toBe(57.5);
+    });
+
+    it("falhou sem carga: não há o que recuar, repete", () => {
+        const first = getProgressionAdvice([execution([0, 8, 8])], 8);
+        const next = advanceAdvice(first, { actualWeight: 0, actualReps: 6, rpe: 10 }, 1);
+
+        expect(next.verdict).toBe("REPEAT");
     });
 
     it("a cadeia tem uma prescrição por set mais a do set ativo", () => {

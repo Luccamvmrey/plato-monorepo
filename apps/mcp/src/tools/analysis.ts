@@ -68,9 +68,10 @@ export function registerAnalysisTools(server: McpServer, requireAuth: () => numb
                     return load > bestLoad ? s : best;
                 });
 
+                // `externalLoad` já soma a barra: passá-la de novo a calculateE1RM contava duas vezes.
                 const load = externalLoad(bestSet);
                 const e1rm = load > 0 && bestSet.actualReps > 0 && bestSet.rpe != null
-                    ? calculateE1RM(load, bestSet.actualReps, bestSet.rpe, bestSet.equipmentWeight ?? 0)
+                    ? calculateE1RM(load, bestSet.actualReps, bestSet.rpe)
                     : null;
 
                 const volume = sets.reduce((sum, s) => sum + setVolume(s), 0);
