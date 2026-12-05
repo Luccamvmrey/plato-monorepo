@@ -156,3 +156,10 @@ export type {
     ExecutedMuscleVolume,
     ExecutedVolumeSummary,
 } from "./executed-volume";
+export {
+    analyzeExerciseTrend,
+    MIN_TREND_EXECUTIONS,
+    STALL_THRESHOLD_SESSIONS,
+    REGRESSION_THRESHOLD_PCT,
+} from "./exercise-trends";
+export type { TrendExecution, TrendStatus, ExerciseTrend } from "./exercise-trends";

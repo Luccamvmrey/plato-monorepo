@@ -42,7 +42,7 @@ Do my weekly training review.
 
 1. get_athlete_context, then get_training_status: sessions this week vs. my usual and my target days, and sets per muscle vs. my usual average and the plan. Point out muscles that got nothing, especially single points of failure.
 2. list_sessions with "from" set to 7 days ago to see what I actually did.
-3. For the 3-5 main lifts I trained this week, get_exercise_history and judge progression with Plato's rules (double progression, RPE veto, deload after 3 stalled sessions at RPE >= 9).
+3. detect_stalls: for each stalled or regressing exercise, say why it likely stalled (RPE, frequency, volume from step 1) and what to do: follow the app's prescription, deload, or swap the exercise (get_exercise_alternatives).
 4. Reply with: sessions done vs. planned, what went well, what stalled or was skipped, and at most 3 concrete actions for next week (exercise, load, reps). Do not change anything in Plato.
 `),
     );
