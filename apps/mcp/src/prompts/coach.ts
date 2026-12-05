@@ -43,7 +43,8 @@ Do my weekly training review.
 1. get_athlete_context, then get_training_status: sessions this week vs. my usual and my target days, and sets per muscle vs. my usual average and the plan. Point out muscles that got nothing, especially single points of failure.
 2. list_sessions with "from" set to 7 days ago to see what I actually did.
 3. detect_stalls: for each stalled or regressing exercise, say why it likely stalled (RPE, frequency, volume from step 1) and what to do: follow the app's prescription, deload, or swap the exercise (get_exercise_alternatives).
-4. Reply with: sessions done vs. planned, what went well, what stalled or was skipped, and at most 3 concrete actions for next week (exercise, load, reps). Do not change anything in Plato.
+4. preview_next_session to see what the app will prescribe next.
+5. Reply with: sessions done vs. planned, what went well, what stalled or was skipped, and at most 3 concrete actions for next week (exercise, load, reps), consistent with the app's prescription unless you explain why not. Do not change anything in Plato.
 `),
     );
 
@@ -67,7 +68,8 @@ Debrief ${target}.
 1. analyze_session on it.
 2. list_sessions filtered by the same workout_id to find the previous completed session of that workout, and analyze_session on it too.
 3. Compare exercise by exercise: load, reps and RPE. Flag PRs, regressions and sets marked excludedFromRecords.
-4. Reply with a score out of 10, what went well, what to watch, and what to aim for next time on each exercise. Keep it short and do not change anything in Plato.
+4. preview_next_session with that workout_id for what the app will prescribe next time.
+5. Reply with a score out of 10, what went well, what to watch, and what to aim for next time on each exercise (use the app's prescription). Keep it short and do not change anything in Plato.
 `);
         },
     );

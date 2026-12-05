@@ -1,7 +1,8 @@
 import { McpServer } from "@modelcontextprotocol/server";
 import * as z from "zod/v4";
 import { prisma } from "@plato/database";
-import { analyzeExerciseTrend, type TrendExecution } from "@plato/shared";
+import { analyzeExerciseTrend, getProgressionAdvice, type TrendExecution } from "@plato/shared";
+import { getActiveProgramState } from "./programs.js";
 
 const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
 
@@ -170,6 +171,97 @@ export function registerProgressionTools(server: McpServer, requireAuth: () => n
                 notes: [
                     "e1rm is null for exercises whose load is not purely external (bodyweight, assisted): judge those by stalledSessions only.",
                     "advice is what the app will prescribe in that workout's next session (null when the exercise is no longer in the workout).",
+                ],
+            };
+
+            return { content: [{ type: "text" as const, text: JSON.stringify(result, null, 2) }] };
+        }
+    );
+
+    server.registerTool(
+        "preview_next_session",
+        {
+            title: "Preview Next Session",
+            description:
+                "What the app will prescribe in a workout's next session, exercise by exercise: sets x reps, suggested load, verdict (INCREASE / HOLD / REPEAT / DELOAD / NO_HISTORY) and the one-line reason the app shows. Same numbers the session screen will show. Without workout_id, uses the next workout of the active program.",
+            inputSchema: z.object({
+                workout_id: z.number().int().positive().optional().describe("Workout ID. Leave empty for the active program's next workout."),
+            }),
+        },
+        async ({ workout_id }) => {
+            const userId = requireAuth();
+
+            let workoutId = workout_id ?? null;
+            let program: { id: number; name: string; position: number; total: number } | null = null;
+
+            if (workoutId === null) {
+                const state = await getActiveProgramState(userId);
+                if (!state?.next) {
+                    throw new Error(
+                        state
+                            ? "The active program has no workouts. Pass workout_id."
+                            : "No active program. Pass workout_id (see list_workouts).",
+                    );
+                }
+                workoutId = state.next.workoutId;
+                program = { id: state.program.id, name: state.program.name, position: state.next.position, total: state.total ?? 0 };
+            }
+
+            const workout = await prisma.workout.findFirst({
+                where: { id: workoutId, userId },
+                select: {
+                    id: true,
+                    name: true,
+                    isActive: true,
+                    workoutExercise: {
+                        orderBy: { orderIndex: "asc" },
+                        select: {
+                            exerciseId: true,
+                            targetSets: true,
+                            targetReps: true,
+                            observation: true,
+                            groupKey: true,
+                            groupType: true,
+                            exercise: { select: { name: true, loadType: true } },
+                        },
+                    },
+                },
+            });
+            if (!workout) throw new Error(`Workout ${workoutId} not found.`);
+
+            const history = await loadWorkoutHistory(userId, workout.id);
+
+            const exercises = workout.workoutExercise.map((we, index) => {
+                const executions = history.get(we.exerciseId) ?? [];
+                // O primeiro elo de `buildAdviceChain` no card da sessão: a prescrição antes do 1º set.
+                const advice = getProgressionAdvice(executions, we.targetReps);
+
+                return {
+                    order: index + 1,
+                    exercise: { id: we.exerciseId, name: we.exercise.name, loadType: we.exercise.loadType },
+                    sets: we.targetSets,
+                    targetReps: we.targetReps,
+                    repRange: advice.repRange,
+                    group: we.groupKey ? we.groupType : null,
+                    observation: we.observation,
+                    verdict: advice.verdict,
+                    suggestedWeight: advice.suggestedWeight,
+                    suggestedEquipmentWeight: advice.suggestedEquipmentWeight || null,
+                    suggestedReps: advice.suggestedReps,
+                    reason: advice.reason,
+                    stalledSessions: advice.stalledSessions,
+                    lastDoneAt: executions[0]?.completedAt ?? null,
+                };
+            });
+
+            const result = {
+                workout: { id: workout.id, name: workout.name, isActive: workout.isActive },
+                program,
+                exercises,
+                notes: [
+                    "suggestedWeight is the load for the first set; inside the session the app adjusts the next sets from what was actually logged.",
+                    "History is the last 4 completed sessions of this workout, without sets marked excludedFromRecords, exactly as the app.",
+                    "suggestedWeight is actualWeight as the app logs it: for BODYWEIGHT_LOADED it is the added load, for ASSISTED the assistance, for BODYWEIGHT 0.",
                 ],
             };
 
