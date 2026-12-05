@@ -120,6 +120,9 @@ export function registerProgressionTools(server: McpServer, requireAuth: () => n
 
             const problems = [];
             const progressing = [];
+            // Exercício que saiu do treino não vai ser prescrito de novo: estagnação dele é
+            // história, não ação. Fica numa lista curta, longe dos problemas.
+            const notInPlan = [];
             let insufficient = 0;
 
             for (const workout of workouts) {
@@ -143,7 +146,11 @@ export function registerProgressionTools(server: McpServer, requireAuth: () => n
                         continue;
                     }
                     if (preview.status === "PROGRESSING") {
-                        progressing.push({ ...base, e1rmChangePct: preview.e1rmChangePct, workWeight: preview.workWeight });
+                        progressing.push({ ...base, e1rmChangePct: preview.e1rmChangePct, workWeight: preview.workWeight, workEquipmentWeight: preview.workEquipmentWeight });
+                        continue;
+                    }
+                    if (!planned || !workout.isActive) {
+                        notInPlan.push({ ...base, status: preview.status, stalledSessions: preview.stalledSessions, e1rmChangePct: preview.e1rmChangePct });
                         continue;
                     }
 
@@ -167,8 +174,11 @@ export function registerProgressionTools(server: McpServer, requireAuth: () => n
                 sessionsInWindow: sessions.length,
                 problems,
                 progressing,
+                notInPlan,
                 insufficientData: insufficient,
                 notes: [
+                    "workWeight is the load without the bar, as the app logs and prescribes it; workEquipmentWeight is the bar. Total load = both.",
+                    "notInPlan: stalled or regressing exercises that are no longer in their workout (or whose workout is inactive). History only, not an action item.",
                     "e1rm is null for exercises whose load is not purely external (bodyweight, assisted): judge those by stalledSessions only.",
                     "advice is what the app will prescribe in that workout's next session (null when the exercise is no longer in the workout).",
                 ],

@@ -3,6 +3,9 @@ import * as z from "zod/v4";
 import { prisma } from "@plato/database";
 import { calculateTotalVolume, setVolume } from "@plato/shared";
 
+/** Índice 0 = segunda, como `dayOfWeek` do streak no app. */
+const WEEKDAYS = ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"] as const;
+
 export function registerProfileTools(server: McpServer, requireAuth: () => number) {
     server.registerTool(
         "get_profile",
@@ -150,7 +153,8 @@ export function registerProfileTools(server: McpServer, requireAuth: () => numbe
             const weekDays = Array.from({ length: 7 }, (_, i) => {
                 const dateStr = addDays(weekMondayStr, i);
                 const status = trainedDates.has(dateStr) ? "trained" : dateStr < today ? "rest_used" : "future";
-                return { date: dateStr, dayOfWeek: i, status };
+                // dayOfWeek começa na segunda (0 = segunda), não no domingo do JS: `weekday` deixa explícito.
+                return { date: dateStr, dayOfWeek: i, weekday: WEEKDAYS[i], status };
             });
 
             if (trainedDates.size === 0) {

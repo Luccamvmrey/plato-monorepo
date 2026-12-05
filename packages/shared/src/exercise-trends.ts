@@ -28,8 +28,11 @@ export type TrendStatus = "PROGRESSING" | "STALLED" | "REGRESSING" | "INSUFFICIE
 export interface ExerciseTrend {
     status: TrendStatus;
     executions: number;
-    /** Carga de trabalho (set mais pesado) da execução mais recente. */
+    /** Carga de trabalho (set mais pesado) da execução mais recente, SEM a barra: é o
+     *  número que o app registra e prescreve. */
     workWeight: number | null;
+    /** Peso da barra/equipamento nessa execução (0 sem barra). Carga total = soma dos dois. */
+    workEquipmentWeight: number | null;
     /** Execuções seguidas na carga atual sem melhorar as reps mínimas. */
     stalledSessions: number;
     lastMaxRpe: number | null;
@@ -107,6 +110,7 @@ export const analyzeExerciseTrend = (
         status,
         executions: valid.length,
         workWeight: last?.workWeight ?? null,
+        workEquipmentWeight: last?.equipmentWeight ?? null,
         stalledSessions,
         lastMaxRpe: last?.maxRpe ?? null,
         e1rmStart: e1rmStart !== null ? round1(e1rmStart) : null,
