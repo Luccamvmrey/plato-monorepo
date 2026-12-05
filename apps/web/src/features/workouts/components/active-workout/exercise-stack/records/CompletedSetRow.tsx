@@ -1,7 +1,7 @@
 import { Check } from "lucide-react";
 import type { SessionSet } from "@/features/workouts/workout.types.ts";
 import { UNITS } from "@/core/constants/units.ts";
-import { formatWeightPtBr } from "@/features/workouts/utils/progression.ts";
+import { formatWeightPtBr } from "@plato/shared";
 
 type CompletedSetRowProps = {
     log: SessionSet;

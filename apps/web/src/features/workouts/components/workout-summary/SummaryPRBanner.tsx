@@ -1,7 +1,7 @@
 import { motion } from "framer-motion";
 import { Trophy } from "lucide-react";
 import type { SummaryStats } from "@/features/workouts/hooks/useWorkoutSummaryStats";
-import { formatWeightPtBr } from "@/features/workouts/utils/progression";
+import { formatWeightPtBr } from "@plato/shared";
 import { UNITS } from "@/core/constants/units";
 
 type Props = { newPRs: SummaryStats["newPRs"] };

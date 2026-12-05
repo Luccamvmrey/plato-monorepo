@@ -8,14 +8,18 @@ import { registerSessionTools } from "./tools/sessions.js";
 import { registerRecordTools } from "./tools/records.js";
 import { registerBodyWeightTools } from "./tools/body-weight.js";
 import { registerAnalysisTools } from "./tools/analysis.js";
+import { registerCoachTools } from "./tools/coach.js";
+import { registerProgressionTools } from "./tools/progression.js";
 import { registerExerciseResource } from "./resources/exercises.js";
 import { isAdminUser, registerCatalogAdminTools } from "./tools/catalog-admin.js";
+import { registerCoachPrompts } from "./prompts/coach.js";
+import { COACH_INSTRUCTIONS } from "./coach/instructions.js";
 
 export function buildServer(userId: number): McpServer {
-    const server = new McpServer({
-        name: "plato",
-        version: "1.0.0",
-    });
+    const server = new McpServer(
+        { name: "plato", version: "1.0.0" },
+        { instructions: COACH_INSTRUCTIONS },
+    );
 
     // O usuário vem do token OAuth validado no transporte; a sessão MCP nasce autenticada.
     const requireAuth = (): number => userId;
@@ -29,7 +33,10 @@ export function buildServer(userId: number): McpServer {
     registerRecordTools(server, requireAuth);
     registerBodyWeightTools(server, requireAuth);
     registerAnalysisTools(server, requireAuth);
+    registerCoachTools(server, requireAuth);
+    registerProgressionTools(server, requireAuth);
     registerExerciseResource(server);
+    registerCoachPrompts(server);
 
     // O catálogo é global: quem não é admin nem vê a ferramenta de escrita.
     if (isAdminUser(userId)) registerCatalogAdminTools(server, requireAuth);

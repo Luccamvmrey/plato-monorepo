@@ -2,7 +2,7 @@ import { Minus, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button.tsx";
 import { Input } from "@/components/ui/input.tsx";
 import { UNITS } from "@/core/constants/units.ts";
-import { formatWeightPtBr } from "@/features/workouts/utils/progression.ts";
+import { formatWeightPtBr } from "@plato/shared";
 import { WEIGHT_STEP } from "@/features/workouts/hooks/useExerciseWeightInput.ts";
 
 type ExerciseWeightFieldProps = {

@@ -130,3 +130,36 @@ export type {
     JamSummaryStatus,
     JamTurnCandidate,
 } from "./jam";
+export {
+    REP_RANGE_SPREAD,
+    formatWeightPtBr,
+    roundToIncrement,
+    summarizeExecution,
+    bandIncrement,
+    inferIncrement,
+    countStall,
+    getProgressionAdvice,
+    advanceAdvice,
+    buildAdviceChain,
+} from "./progression";
+export type {
+    ProgressionVerdict,
+    ProgressionAdvice,
+    ExecutionSummary,
+    LoggedSet,
+    ProgressionExecution,
+} from "./progression";
+export { summarizeExecutedVolume, EXECUTED_VOLUME_BASELINE_WEEKS } from "./executed-volume";
+export type {
+    ExecutedSet,
+    ExecutedSession,
+    ExecutedMuscleVolume,
+    ExecutedVolumeSummary,
+} from "./executed-volume";
+export {
+    analyzeExerciseTrend,
+    MIN_TREND_EXECUTIONS,
+    STALL_THRESHOLD_SESSIONS,
+    REGRESSION_THRESHOLD_PCT,
+} from "./exercise-trends";
+export type { TrendExecution, TrendStatus, ExerciseTrend } from "./exercise-trends";

@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { parseDecimalPtBr } from "@/core/utils/formatters";
 import { useActiveWorkoutStore } from "@/features/workouts/stores/active-workout.store";
-import { formatWeightPtBr } from "@/features/workouts/utils/progression";
+import { formatWeightPtBr } from "@plato/shared";
 import type { EnrichedExerciseRecord } from "@/features/workouts/workout.types";
 
 /** O menor salto comum entre anilhas. */

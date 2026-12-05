@@ -2,7 +2,7 @@ import { useMemo, useState } from "react";
 import { useSessionSet } from "@/features/workouts/hooks/useSessionSet";
 import { useSessionPlanActions } from "@/features/workouts/hooks/useSessionPlanActions";
 import { useActiveWorkoutStore } from "@/features/workouts/stores/active-workout.store";
-import { buildAdviceChain } from "@/features/workouts/utils/progression";
+import { buildAdviceChain } from "@plato/shared";
 import type { EnrichedExerciseRecord, ExerciseHistoryMap, SessionSet } from "@/features/workouts/workout.types";
 import { type SetSubmissionData } from "@/features/workouts/hooks/useActiveSetInput";
 

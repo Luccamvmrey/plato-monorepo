@@ -18,7 +18,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import AlternativesSheet from "@/features/workouts/components/workout-editor/AlternativesSheet.tsx";
 import type { EnrichedExerciseRecord, ExerciseHistoryMap, SessionSet } from "@/features/workouts/workout.types.ts";
-import { formatWeightPtBr, type ProgressionAdvice } from "@/features/workouts/utils/progression.ts";
+import { formatWeightPtBr, type ProgressionAdvice } from "@plato/shared";
 import { LOAD_TYPE_HINT, LOAD_TYPE_LABEL } from "@/features/workouts/utils/movement.ts";
 import { UNITS } from "@/core/constants/units.ts";
 

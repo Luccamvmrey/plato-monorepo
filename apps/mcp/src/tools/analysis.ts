@@ -10,7 +10,11 @@ import {
     findSinglePointMuscles,
     weeklyExposures,
     estimateSessionsPerWeek,
+    summarizeExecutedVolume,
+    EXECUTED_VOLUME_BASELINE_WEEKS,
 } from "@plato/shared";
+
+const DAY_MS = 24 * 60 * 60 * 1000;
 
 export function registerAnalysisTools(server: McpServer, requireAuth: () => number) {
     server.registerTool(
@@ -157,6 +161,118 @@ export function registerAnalysisTools(server: McpServer, requireAuth: () => numb
                 singlePointsOfFailure: singlePoints,
                 estimatedSessionsPerWeek: sessionsPerWeek,
                 estimatedWeeklyExposures: exposures,
+            };
+
+            return { content: [{ type: "text" as const, text: JSON.stringify(result, null, 2) }] };
+        }
+    );
+
+    server.registerTool(
+        "get_training_status",
+        {
+            title: "Get Training Status",
+            description:
+                "What the user's training actually looked like recently, per target muscle, in sets: last 7 days, last 72h (still recovering), and the weekly average of the previous 4 weeks (null when there is not enough history). Compared with the active program's planned sets per cycle and the profile's days per week. Use it for weekly reviews and before changing volume.",
+            inputSchema: z.object({}),
+        },
+        async () => {
+            const userId = requireAuth();
+            const now = Date.now();
+            const windowStart = new Date(now - (EXECUTED_VOLUME_BASELINE_WEEKS + 1) * 7 * DAY_MS);
+
+            const [sessions, firstSession, lastSession, profile, program] = await Promise.all([
+                prisma.workoutSession.findMany({
+                    where: { userId, completedAt: { gte: windowStart } },
+                    select: {
+                        completedAt: true,
+                        trackingMode: true,
+                        sessionSet: {
+                            select: { excludedFromRecords: true, exercise: { select: { targetMuscle: true } } },
+                        },
+                    },
+                }),
+                prisma.workoutSession.findFirst({
+                    where: { userId, completedAt: { not: null } },
+                    orderBy: { completedAt: "asc" },
+                    select: { completedAt: true },
+                }),
+                prisma.workoutSession.findFirst({
+                    where: { userId, completedAt: { not: null } },
+                    orderBy: { completedAt: "desc" },
+                    select: { completedAt: true },
+                }),
+                prisma.athleteProfile.findUnique({ where: { userId }, select: { daysPerWeek: true } }),
+                prisma.program.findFirst({
+                    where: { userId, isActive: true },
+                    select: {
+                        id: true,
+                        name: true,
+                        programWorkout: {
+                            orderBy: { orderIndex: "asc" },
+                            select: {
+                                workout: {
+                                    select: {
+                                        id: true,
+                                        name: true,
+                                        workoutExercise: {
+                                            select: { targetSets: true, exercise: { select: { targetMuscle: true } } },
+                                        },
+                                    },
+                                },
+                            },
+                        },
+                    },
+                }),
+            ]);
+
+            const plannedWorkouts = (program?.programWorkout ?? []).map(({ workout }) => ({
+                id: workout.id,
+                name: workout.name,
+                exercises: workout.workoutExercise.map((we) => ({
+                    targetSets: we.targetSets,
+                    targetMuscle: we.exercise.targetMuscle,
+                })),
+            }));
+            const planned = summarizePlannedVolume(plannedWorkouts);
+            const plannedByMuscle = new Map(planned.map((p) => [p.muscle, p]));
+            const singlePoints = findSinglePointMuscles(planned, plannedWorkouts.length).map((p) => p.muscle);
+
+            const executed = summarizeExecutedVolume(
+                sessions.map((session) => ({
+                    completedAt: session.completedAt!,
+                    trackingMode: session.trackingMode,
+                    sets: session.sessionSet.map((set) => ({
+                        targetMuscle: set.exercise.targetMuscle,
+                        excludedFromRecords: set.excludedFromRecords,
+                    })),
+                })),
+                { now, historyStart: firstSession?.completedAt ?? null, plannedMuscles: planned.map((p) => p.muscle) },
+            );
+
+            const result = {
+                sessionsLast7d: executed.sessionsLast7d,
+                sessionsPerWeekBefore: executed.sessionsPerWeekBefore,
+                baselineWeeks: executed.weeksBefore,
+                targetDaysPerWeek: profile?.daysPerWeek ?? null,
+                daysSinceLastSession: lastSession?.completedAt
+                    ? Math.floor((now - lastSession.completedAt.getTime()) / DAY_MS)
+                    : null,
+                activeProgram: program
+                    ? { id: program.id, name: program.name, workoutsInCycle: plannedWorkouts.length }
+                    : null,
+                muscles: executed.muscles.map((m) => {
+                    const plan = plannedByMuscle.get(m.muscle);
+                    return {
+                        ...m,
+                        plannedSetsPerCycle: plan?.sets ?? null,
+                        plannedInWorkouts: plan?.workoutIds.length ?? 0,
+                        singlePointOfFailure: singlePoints.includes(m.muscle),
+                    };
+                }),
+                notes: [
+                    "Sets count only each exercise's target muscle, as in the planned volume.",
+                    "plannedSetsPerCycle is for one full pass through the program, not per week.",
+                ],
             };
 
             return { content: [{ type: "text" as const, text: JSON.stringify(result, null, 2) }] };

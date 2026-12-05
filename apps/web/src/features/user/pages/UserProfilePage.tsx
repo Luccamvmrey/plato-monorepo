@@ -9,6 +9,7 @@ import { BodyWeightCard } from "../components/BodyWeightCard";
 import { PerformanceSnapshots } from "../components/PerformanceSnapshots";
 import { TrainingDistributionChart } from "../components/TrainingDistributionChart";
 import { GovernanceSettings } from "../components/GovernanceSettings";
+import { CoachContextCard } from "../components/CoachContextCard";
 
 const stagger: Variants = {
     hidden: {},
@@ -88,6 +89,11 @@ const UserProfilePage = () => {
                     </motion.div>
                 </>
             )}
+
+            {/* Sem gate aqui: o próprio card some quando a IA ainda não guardou nada. */}
+            <motion.div variants={staggerItem}>
+                <CoachContextCard />
+            </motion.div>
 
             <motion.div variants={staggerItem}>
                 <GovernanceSettings />

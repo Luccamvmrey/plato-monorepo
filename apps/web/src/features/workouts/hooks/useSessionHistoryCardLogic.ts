@@ -1,6 +1,6 @@
 import { calculateSessionSummary, externalLoad } from "@/features/workouts/utils/analytics";
 import { buildSessionDeviations } from "@/features/workouts/utils/session-deviation";
-import { formatWeightPtBr } from "@/features/workouts/utils/progression";
+import { formatWeightPtBr } from "@plato/shared";
 import type { WorkoutSession } from "@/features/workouts/workout.types";
 import { path } from "@/core/constants/path";
 import { UNITS } from "@/core/constants/units";
