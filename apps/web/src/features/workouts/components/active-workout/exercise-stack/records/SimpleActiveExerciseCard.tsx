@@ -1,6 +1,5 @@
 import { motion } from "framer-motion";
 import { ArrowLeftRight, SkipForward, ThermometerSun } from "lucide-react";
-import { MuscleBadge } from "@/core/components/MuscleBadge";
 import AlternativesSheet from "@/features/workouts/components/workout-editor/AlternativesSheet.tsx";
 import { useSimpleExerciseCardLogic } from "@/features/workouts/hooks/useSimpleExerciseCardLogic.ts";
 import type { EnrichedExerciseRecord, ExerciseHistoryMap } from "@/features/workouts/workout.types.ts";
@@ -44,7 +43,6 @@ const SimpleActiveExerciseCard = ({ record, sessionId, lastWeight, history }: Si
     ];
 
     return (
-        <div className="flex flex-col gap-2">
         <motion.div
             layout
             data-keyboard-anchor
@@ -55,10 +53,7 @@ const SimpleActiveExerciseCard = ({ record, sessionId, lastWeight, history }: Si
                     <h2 className="text-[20px] font-semibold tracking-[-0.02em] leading-tight text-foreground">
                         {record.exercise.name}
                     </h2>
-                    <div className="flex items-center flex-wrap gap-2">
-                        <MuscleBadge muscle={record.exercise.targetMuscle} />
-                        <SessionGroupBadge group={record.group} />
-                    </div>
+                    <SessionGroupBadge group={record.group} className="self-start" />
                 </div>
 
             </div>
@@ -98,11 +93,9 @@ const SimpleActiveExerciseCard = ({ record, sessionId, lastWeight, history }: Si
                 onSelect={handleSubstitute}
                 isPending={isChangingPlan}
             />
+            <ExerciseActionBar actions={exerciseActions} />
+            <WarmupSheet exerciseName={record.exercise.name} editor={warmup} />
         </motion.div>
-
-        <ExerciseActionBar actions={exerciseActions} />
-        <WarmupSheet exerciseName={record.exercise.name} editor={warmup} />
-        </div>
     );
 };
 

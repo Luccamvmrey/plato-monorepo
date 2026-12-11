@@ -3,7 +3,6 @@ import { ArrowLeftRight, Dumbbell, Loader2, NotebookPen, SkipForward, Thermomete
 import { cn } from "@/lib/utils.ts";
 import { useActiveExerciseCardLogic } from "@/features/workouts/hooks/useActiveExerciseCardLogic.ts";
 import { useActiveSetInput } from "@/features/workouts/hooks/useActiveSetInput.ts";
-import { MuscleBadge } from "@/core/components/MuscleBadge";
 import { CompletedSetRow } from "./CompletedSetRow";
 import { RpeSelector } from "../../components/RpeSelector";
 import { ProgressionChip } from "../../components/ProgressionChip";
@@ -28,7 +27,7 @@ type ActiveExerciseCardProps = {
     history?: ExerciseHistoryMap;
 };
 
-const FIELD_LABEL = "text-[13px] text-muted-foreground text-center";
+const FIELD_SUFFIX = "pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-[13px] text-muted-foreground";
 
 const ActiveExerciseCard = ({ record, sessionId, history }: ActiveExerciseCardProps) => {
     const {
@@ -71,7 +70,6 @@ const ActiveExerciseCard = ({ record, sessionId, history }: ActiveExerciseCardPr
     // useKeepFocusedFieldVisible (mounted in Layout), which also covers the bar-weight
     // input and the note textarea that this card's ad-hoc handler used to miss.
 
-    const doneSets = record.logs.length;
     const totalSets = record.effectiveTargetSets;
 
     // Meia-casa de incremento é a tolerância: arredondamentos e anilhas diferentes
@@ -108,6 +106,9 @@ const ActiveExerciseCard = ({ record, sessionId, history }: ActiveExerciseCardPr
         ...(canChangePlan && record.logs.length === 0 ? [{ key: "skip", label: "Pular", icon: SkipForward, onClick: handleSkip, disabled: isChangingPlan }] : []),
     ];
 
+    // Só os vereditos que mudam a carga ganham chip; os neutros já estão na razão.
+    const showVerdictChip = advice.verdict === "INCREASE" || advice.verdict === "DELOAD";
+
     const loadLabel = LOAD_TYPE_LABEL[record.exercise.loadType] ?? "Carga";
     const loadHint = LOAD_TYPE_HINT[record.exercise.loadType];
 
@@ -139,47 +140,29 @@ const ActiveExerciseCard = ({ record, sessionId, history }: ActiveExerciseCardPr
                 data-keyboard-anchor
                 className="border-2 border-primary/40 rounded-2xl bg-card p-4 flex flex-col gap-3"
             >
-                {/* Header */}
-                <div className="flex items-start justify-between gap-2">
-                    <div className="flex flex-col gap-2 min-w-0">
+                {/* Título com a posição ("2/3") no lugar da barra em blocos e da linha de
+                    progresso do topo, que diziam a mesma coisa. Chips só quando sinalizam:
+                    subir/recuar e bi-set. "Manter" já está na razão, e o grupo muscular
+                    não muda nada no meio da série. */}
+                <div className="flex flex-col gap-1.5">
+                    <div className="flex items-baseline justify-between gap-3">
                         <h2 className="text-[20px] font-semibold tracking-[-0.02em] leading-tight text-foreground">
                             {record.exercise.name}
                         </h2>
+                        <span
+                            className="text-[13px] text-muted-foreground tabular-nums shrink-0"
+                            aria-label={`Set ${activeSetNumber} de ${totalSets}`}
+                        >
+                            {activeSetNumber}/{totalSets}
+                        </span>
+                    </div>
+                    {(showVerdictChip || record.group) && (
                         <div className="flex items-center flex-wrap gap-2">
-                            <ProgressionChip advice={advice} />
-                            <MuscleBadge muscle={record.exercise.targetMuscle} />
+                            {showVerdictChip && <ProgressionChip advice={advice} />}
                             <SessionGroupBadge group={record.group} />
                         </div>
-                    </div>
-
-                </div>
-
-                {/* Progresso + razão. A razão precisa da largura inteira: dividindo a
-                    linha ela sobrava com ~45 caracteres e o `truncate` comia justamente
-                    o trecho que carrega a decisão ("— suba para 42,5 kg"). A barra em
-                    blocos é a mesma linguagem do modo simples e substitui as linhas de
-                    séries futuras, que repetiam o que o campo já mostra. */}
-                <div className="flex flex-col gap-1.5">
-                    <div
-                        className="flex items-center gap-1"
-                        role="img"
-                        aria-label={`Set ${activeSetNumber} de ${totalSets}`}
-                    >
-                        {Array.from({ length: totalSets }).map((_, idx) => (
-                            <div
-                                key={idx}
-                                className={cn(
-                                    "h-1.5 flex-1 rounded-full transition-colors",
-                                    idx < doneSets
-                                        ? "bg-success"
-                                        : idx === doneSets
-                                        ? "bg-primary"
-                                        : "bg-muted"
-                                )}
-                            />
-                        ))}
-                    </div>
-                    <span className="text-[12px] leading-snug text-muted-foreground line-clamp-2">
+                    )}
+                    <span className="text-[13px] leading-snug text-muted-foreground line-clamp-2">
                         {advice.reason}
                     </span>
                     <ExerciseNotes
@@ -193,10 +176,9 @@ const ActiveExerciseCard = ({ record, sessionId, history }: ActiveExerciseCardPr
 
                 {/* CARGA + REPS inputs */}
                 <div className="flex gap-3">
-                    <div className="flex-1 min-w-0 flex flex-col gap-1">
-                        <span className={FIELD_LABEL}>
-                            {loadLabel} ({UNITS.WEIGHT})
-                        </span>
+                    {/* Unidade dentro do campo, no lugar do rótulo em cima: uma linha a
+                        menos, e o número continua sendo o que se lê primeiro. */}
+                    <label className="relative flex-1 min-w-0">
                         {/* type="text" e não "number": com "number" o browser descarta a
                             vírgula decimal do teclado pt-BR e "82,5" chega como "". */}
                         <input
@@ -212,10 +194,10 @@ const ActiveExerciseCard = ({ record, sessionId, history }: ActiveExerciseCardPr
                             disabled={isPending || wasSubmitted}
                             className="input-workout"
                         />
-                    </div>
+                        <span className={FIELD_SUFFIX} aria-hidden>{UNITS.WEIGHT}</span>
+                    </label>
 
-                    <div className="flex-1 min-w-0 flex flex-col gap-1">
-                        <span className={FIELD_LABEL}>Reps</span>
+                    <label className="relative flex-1 min-w-0">
                         <input
                             ref={repsRef}
                             type="text"
@@ -229,7 +211,8 @@ const ActiveExerciseCard = ({ record, sessionId, history }: ActiveExerciseCardPr
                             disabled={isPending || wasSubmitted}
                             className="input-workout"
                         />
-                    </div>
+                        <span className={FIELD_SUFFIX} aria-hidden>{UNITS.REPS}s</span>
+                    </label>
                 </div>
 
                 {/* Só ocupa altura quando tem o que dizer. Avisa o desvio sem bloquear o
@@ -243,7 +226,7 @@ const ActiveExerciseCard = ({ record, sessionId, history }: ActiveExerciseCardPr
                     )}>
                         {isOverPrescribed
                             ? `Acima do prescrito: ${formatWeightPtBr(advice.suggestedWeight!)} ${UNITS.WEIGHT}`
-                            : loadHint}
+                            : `${loadLabel}: ${loadHint}`}
                     </p>
                 )}
 
@@ -273,9 +256,11 @@ const ActiveExerciseCard = ({ record, sessionId, history }: ActiveExerciseCardPr
                 )}
 
                 {/* RPE selector */}
-                <div className="flex flex-col gap-1">
-                    <span className="text-[13px] text-muted-foreground">Esforço (RPE)</span>
-                    <RpeSelector value={rpe} onChange={setRpe} disabled={isPending || wasSubmitted} />
+                <div className="flex items-center gap-2">
+                    <span className="text-[13px] text-muted-foreground w-8 shrink-0">RPE</span>
+                    <div className="flex-1 min-w-0">
+                        <RpeSelector value={rpe} onChange={setRpe} disabled={isPending || wasSubmitted} />
+                    </div>
                 </div>
 
                 {/* Note textarea (optional) — sem override de font-size: o base do
@@ -310,9 +295,13 @@ const ActiveExerciseCard = ({ record, sessionId, history }: ActiveExerciseCardPr
                         `Confirmar ${UNITS.SINGLE_SET} ${activeSetNumber}`
                     )}
                 </motion.button>
-            </motion.div>
 
-            <ExerciseActionBar actions={exerciseActions} />
+                {/* Dentro do card agora que ele encolheu: título, chips, rótulos e a
+                    barra em blocos saíram, e uma linha de ícones de 40px cabe no lugar
+                    deles sem passar da altura que o teclado deixa (ver o comentário do
+                    data-keyboard-anchor). */}
+                <ExerciseActionBar actions={exerciseActions} />
+            </motion.div>
 
             {/* Mesma sheet do editor de treino: aqui a escolha vira uma chamada de
                 API, lá vira troca no rascunho. */}

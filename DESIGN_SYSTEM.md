@@ -212,10 +212,18 @@ acima da pílula, que leva de volta à sessão. Durante a sessão a NavBar some 
 
 ### Ações de um item
 
-Ação que só existe atrás de um ⋯ ninguém encontra. Ações de um card ficam à vista numa
-linha de chips (`ExerciseActionBar`): `rounded-full h-9`, ícone + rótulo curto, aceso
-(`bg-foreground/10`) quando é um liga/desliga ligado. O ⋯ fica só para o raro e perigoso
-(cancelar treino).
+Ação que só existe atrás de um ⋯ ninguém encontra. Na sessão, as ações do exercício são
+uma linha de ícones redondos (`ExerciseActionBar`, `size-10`) no pé do card ativo, com o
+rótulo no `aria-label`/`title`, acesos (`bg-primary/15 text-primary`) quando um liga/desliga
+está ligado. O ⋯ fica só para o raro e perigoso (cancelar treino).
+
+### Tela de exercício (modo foco, 11/12/2026)
+
+Cada informação aparece uma vez: a posição vai no título do card (`2/3`); chip só para
+veredito que muda carga (subir/recuar) e bi-set, sem selo de grupo muscular; unidade dentro
+do campo (`kg`, `reps`), sem rótulo em cima; RPE com prefixo curto na mesma linha. A fila de
+pendentes é uma linha "A seguir" (`UpNextRow`) abaixo do ativo, e reordenar ou adicionar
+acontece na sheet que ela abre.
 
 ### Filtros de grupo muscular (quando selecionados)
 

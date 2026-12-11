@@ -16,16 +16,15 @@ type ExerciseActionBarProps = {
 };
 
 /**
- * As ações do exercício à vista, abaixo do card. Antes ficavam num ⋯ que ninguém abria,
- * e "Pular" já tinha saído de lá pelo mesmo motivo. Fora do card de propósito: dentro ele
- * aumentaria o [data-keyboard-anchor] e empurraria o Confirmar para fora da tela com o
- * teclado aberto.
+ * As ações do exercício à vista, numa linha de ícones no pé do card. Antes ficavam num
+ * ⋯ que ninguém abria. Ícone sem texto se aprende uma vez; o rótulo vai no aria-label e
+ * no title, e o estado ligado (barra, nota, aquecimento) aparece aceso.
  */
 const ExerciseActionBar = ({ actions }: ExerciseActionBarProps) => {
     if (actions.length === 0) return null;
 
     return (
-        <div className="flex gap-2 overflow-x-auto no-scrollbar -mx-4 px-4 py-0.5">
+        <div className="flex items-center justify-center gap-3">
             {actions.map(({ key, label, icon: Icon, onClick, active, disabled }) => (
                 <button
                     key={key}
@@ -33,15 +32,14 @@ const ExerciseActionBar = ({ actions }: ExerciseActionBarProps) => {
                     onClick={onClick}
                     disabled={disabled}
                     aria-pressed={active}
+                    aria-label={label}
+                    title={label}
                     className={cn(
-                        "h-9 px-3.5 rounded-full shrink-0 flex items-center gap-1.5 text-[13px] transition-colors disabled:opacity-40",
-                        active
-                            ? "bg-foreground/10 text-foreground"
-                            : "bg-card text-muted-foreground border border-border"
+                        "size-10 rounded-full flex items-center justify-center transition-colors disabled:opacity-40",
+                        active ? "bg-primary/15 text-primary" : "bg-muted/60 text-muted-foreground"
                     )}
                 >
-                    <Icon className="size-4" aria-hidden />
-                    {label}
+                    <Icon className="size-[18px]" aria-hidden />
                 </button>
             ))}
         </div>
