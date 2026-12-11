@@ -18,7 +18,7 @@ export const IdentityCard = ({
     totalPRs,
 }: IdentityCardProps) => {
     return (
-        <section className="mx-4 mb-4 bg-card border border-border rounded-xl">
+        <section className="mx-4 mb-4 surface">
             <div className="flex items-center gap-3 p-4">
                 <div className="size-11 rounded-full bg-primary text-primary-foreground flex items-center justify-center shrink-0">
                     <span className="text-[17px] font-semibold">

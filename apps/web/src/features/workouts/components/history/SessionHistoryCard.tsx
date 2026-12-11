@@ -39,7 +39,7 @@ export const SessionHistoryCard = ({ session, sessionPrMap, navigate }: SessionH
     ].filter(Boolean).join(" · ");
 
     return (
-        <div className="bg-card border border-border rounded-xl">
+        <div className="surface">
             <button
                 type="button"
                 aria-expanded={isOpen}

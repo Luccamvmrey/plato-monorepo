@@ -20,6 +20,16 @@ export const skipSessionExerciseSchema = z.object({
     skipped: z.boolean(),
 });
 
+/** Lista inteira a cada envio: são poucas linhas, e substituir evita conflito de edição. */
+export const warmupSetsSchema = z.object({
+    sets: z.array(z.object({
+        // Null = sem carga (só a barra, mobilidade, peso corporal).
+        weight: z.number().nonnegative().max(1000).nullable(),
+        reps:   z.number().int().positive().max(100),
+    })).max(10),
+});
+
 export type AddSessionExerciseInput = z.infer<typeof addSessionExerciseSchema>;
 export type SubstituteSessionExerciseInput = z.infer<typeof substituteSessionExerciseSchema>;
 export type SkipSessionExerciseInput = z.infer<typeof skipSessionExerciseSchema>;
+export type WarmupSetsInput = z.infer<typeof warmupSetsSchema>;

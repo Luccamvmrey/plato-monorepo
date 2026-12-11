@@ -86,7 +86,7 @@ export const JamJoinActions = ({ token, hostName }: { token: string; hostName: s
             )}
 
             {blockingWorkoutName && (
-                <div className="flex flex-col gap-2 rounded-xl bg-card border border-border p-4">
+                <div className="flex flex-col gap-2 surface p-4">
                     <p className="text-[14px]">
                         Você tem um treino em andamento ({blockingWorkoutName}). Conclua ou descarte para entrar na jam.
                     </p>

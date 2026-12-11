@@ -7,7 +7,7 @@ interface FeatureUsageProps {
 }
 
 export const FeatureUsage = ({ features, totalUsers }: FeatureUsageProps) => (
-    <section className="bg-card border border-border rounded-xl p-4 flex flex-col gap-4">
+    <section className="surface p-4 flex flex-col gap-4">
         <h2 className="text-[17px] font-semibold tracking-[-0.02em]">O que estão usando</h2>
 
         <ul className="flex flex-col gap-3">

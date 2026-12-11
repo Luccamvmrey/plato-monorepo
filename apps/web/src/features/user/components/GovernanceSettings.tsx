@@ -46,7 +46,7 @@ export const GovernanceSettings = () => {
 
     return (
         <>
-            <div className="mx-4 mb-4 bg-card border border-border rounded-xl overflow-hidden">
+            <div className="mx-4 mb-4 rounded-xl bg-muted/40 overflow-hidden">
                 <div className="flex items-center gap-2 px-4 py-3 border-b border-border">
                     <Settings className="w-4 h-4 text-muted-foreground flex-shrink-0" />
                     <p className="text-[13px] font-medium text-foreground">Configurações</p>

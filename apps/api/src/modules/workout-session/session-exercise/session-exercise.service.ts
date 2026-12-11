@@ -1,10 +1,11 @@
-import prisma from "@plato/database";
+import prisma, { Prisma } from "@plato/database";
 import { AppError } from "../../../shared/error/AppError";
 import { ensureOwnership } from "../../../shared/utils/auth";
 import {
     AddSessionExerciseInput,
     SkipSessionExerciseInput,
     SubstituteSessionExerciseInput,
+    WarmupSetsInput,
 } from "./session-exercise.schema";
 
 // Um exercício adicionado no meio do treino raramente tem prescrição pensada; estes
@@ -193,4 +194,23 @@ const remove = async (userId: number, workoutSessionId: number, sessionExerciseI
     return prisma.sessionExercise.delete({ where: { id: entry.id } });
 };
 
-export { list, add, substitute, setSkipped, remove };
+/**
+ * Aquecimento do exercício nesta sessão. Fora de SessionSet de propósito (ver o schema):
+ * nada que conta séries precisa saber que ele existe. Lista vazia volta a null.
+ */
+const setWarmup = async (
+    userId: number,
+    workoutSessionId: number,
+    sessionExerciseId: number,
+    data: WarmupSetsInput
+) => {
+    const entry = await loadEntry(userId, workoutSessionId, sessionExerciseId);
+
+    return prisma.sessionExercise.update({
+        where: { id: entry.id },
+        data:  { warmupSets: data.sets.length > 0 ? data.sets : Prisma.DbNull },
+        include: SESSION_EXERCISE_INCLUDE,
+    });
+};
+
+export { list, add, substitute, setSkipped, setWarmup, remove };

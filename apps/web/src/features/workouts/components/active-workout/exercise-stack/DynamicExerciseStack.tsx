@@ -16,6 +16,8 @@ import ExerciseRecord from "@/features/workouts/components/active-workout/exerci
 import { useAutoTransition } from "@/features/workouts/hooks/useAutoTransition.ts";
 import { useSessionExercises } from "@/features/workouts/hooks/useSessionExercises.ts";
 import ExercisePickerSheet from "@/features/workouts/components/active-workout/exercise-stack/ExercisePickerSheet.tsx";
+import UpNextRow from "@/features/workouts/components/active-workout/exercise-stack/UpNextRow.tsx";
+import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet.tsx";
 
 type DynamicExerciseStackProps = {
     exerciseStack: EnrichedExerciseRecord[];
@@ -39,6 +41,7 @@ const DynamicExerciseStack = ({
 
     const { addExerciseMutation, skipExerciseMutation, isMutating } = useSessionExercises(session.id);
     const [swapCandidateId, setSwapCandidateId] = useState<number | null>(null);
+    const [queueOpen, setQueueOpen] = useState(false);
 
     const hasSnapshot = exerciseStack.some((record) => record.sessionExerciseId !== null);
 
@@ -48,9 +51,8 @@ const DynamicExerciseStack = ({
         })
     );
 
-    const pendingIds = exerciseStack
-        .filter((r) => r.status === "PENDING")
-        .map((r) => r.exerciseId);
+    const pending = exerciseStack.filter((r) => r.status === "PENDING");
+    const pendingIds = pending.map((r) => r.exerciseId);
 
     const activeRecord = exerciseStack.find((r) => r.status === "ACTIVE");
     const canSwap = !!activeRecord && activeRecord.logs.length === 0;
@@ -85,7 +87,50 @@ const DynamicExerciseStack = ({
         newOrder.splice(activeIdx, 0, swapCandidateId);
         setExerciseOrder(newOrder);
         setSwapCandidateId(null);
+        setQueueOpen(false);
     };
+
+    const renderRecord = (record: EnrichedExerciseRecord) => (
+        <div key={record.key} id={`exercise-${record.exerciseId}`}>
+            <ExerciseRecord
+                record={record}
+                sessionId={session.id}
+                history={history}
+                addExtraSet={addExtraSet}
+                isChangingPlan={isMutating}
+                isSimple={session.trackingMode === "SIMPLE"}
+                lastWeight={lastWeights?.[record.exerciseId]}
+                onUndoSkip={
+                    record.sessionExerciseId !== null
+                        ? () => skipExerciseMutation.mutate({
+                            sessionExerciseId: record.sessionExerciseId!,
+                            skipped: false,
+                        })
+                        : undefined
+                }
+                onSwapRequest={
+                    canSwap && record.status === "PENDING"
+                        ? () => setSwapCandidateId(record.exerciseId)
+                        : undefined
+                }
+            />
+        </div>
+    );
+
+    // A fila sai da pilha e vira uma linha logo abaixo do exercício ativo; sem ativo
+    // (só sobrou fila, caso raro), a linha fecha a lista.
+    const visible = exerciseStack.filter((r) => r.status !== "PENDING");
+    const activeIndex = visible.findIndex((r) => r.status === "ACTIVE");
+    const upNextAt = activeIndex === -1 ? visible.length : activeIndex + 1;
+
+    const addExercise = hasSnapshot && (
+        <ExercisePickerSheet
+            title="Adicionar à sessão"
+            triggerLabel="Adicionar exercício"
+            isPending={isMutating}
+            onSelect={(exercise) => addExerciseMutation.mutate(exercise.id)}
+        />
+    );
 
     if (!exerciseStack.length) {
         return (
@@ -97,52 +142,44 @@ const DynamicExerciseStack = ({
 
     return (
         <>
-            <DndContext sensors={sensors} onDragEnd={handleDragEnd}>
-                <SortableContext items={pendingIds} strategy={verticalListSortingStrategy}>
-                    <div className="flex flex-col gap-3">
-                        {/* A chave é `record.key` (id do SessionExercise) e não o
-                            exerciseId: com adição ad-hoc o mesmo exercício pode
-                            aparecer duas vezes na pilha. */}
-                        {exerciseStack.map((record) => (
-                            <div key={record.key} id={`exercise-${record.exerciseId}`}>
-                                <ExerciseRecord
-                                    record={record}
-                                    sessionId={session.id}
-                                    history={history}
-                                    addExtraSet={addExtraSet}
-                                    isChangingPlan={isMutating}
-                                    isSimple={session.trackingMode === "SIMPLE"}
-                                    lastWeight={lastWeights?.[record.exerciseId]}
-                                    onUndoSkip={
-                                        record.sessionExerciseId !== null
-                                            ? () => skipExerciseMutation.mutate({
-                                                sessionExerciseId: record.sessionExerciseId!,
-                                                skipped: false,
-                                            })
-                                            : undefined
-                                    }
-                                    onSwapRequest={
-                                        canSwap && record.status === "PENDING"
-                                            ? () => setSwapCandidateId(record.exerciseId)
-                                            : undefined
-                                    }
-                                />
-                            </div>
-                        ))}
-                    </div>
-                </SortableContext>
-            </DndContext>
+            <div className="flex flex-col gap-3">
+                {/* A chave é `record.key` (id do SessionExercise) e não o exerciseId:
+                    com adição ad-hoc o mesmo exercício pode aparecer duas vezes. */}
+                {visible.slice(0, upNextAt).map(renderRecord)}
+                {pending.length > 0 && <UpNextRow pending={pending} onOpen={() => setQueueOpen(true)} />}
+                {visible.slice(upNextAt).map(renderRecord)}
+            </div>
 
-            {/* Adicionar exercício depende do snapshot; em sessão legada não há onde
-                pendurar a linha nova. */}
-            {hasSnapshot && (
-                <ExercisePickerSheet
-                    title="Adicionar à sessão"
-                    triggerLabel="Adicionar exercício"
-                    isPending={isMutating}
-                    onSelect={(exercise) => addExerciseMutation.mutate(exercise.id)}
-                />
-            )}
+            {/* Sem fila, adicionar volta para o fim da lista, onde sempre esteve. */}
+            {pending.length === 0 && addExercise}
+
+            <Sheet open={queueOpen} onOpenChange={setQueueOpen}>
+                <SheetContent
+                    side="bottom"
+                    className="rounded-t-2xl p-0 gap-3 max-h-[85dvh]"
+                    onOpenAutoFocus={(e) => e.preventDefault()}
+                >
+                    <SheetHeader className="px-6 pt-6 pr-12">
+                        <SheetTitle className="text-[17px] font-semibold tracking-[-0.02em]">A seguir</SheetTitle>
+                        <SheetDescription className="text-[13px]">
+                            {/* Trocar o ativo só antes da primeira série dele. */}
+                            {canSwap
+                                ? "Segure e arraste para reordenar. Toque para fazer agora."
+                                : "Segure e arraste para reordenar."}
+                        </SheetDescription>
+                    </SheetHeader>
+                    <div className="flex flex-col gap-3 px-6 pb-[calc(env(safe-area-inset-bottom)+1rem)] overflow-y-auto">
+                        <DndContext sensors={sensors} onDragEnd={handleDragEnd}>
+                            <SortableContext items={pendingIds} strategy={verticalListSortingStrategy}>
+                                <div className="flex flex-col gap-2">
+                                    {pending.map(renderRecord)}
+                                </div>
+                            </SortableContext>
+                        </DndContext>
+                        {addExercise}
+                    </div>
+                </SheetContent>
+            </Sheet>
 
             <AlertDialog open={!!swapCandidateId} onOpenChange={() => setSwapCandidateId(null)}>
                 <AlertDialogContent>

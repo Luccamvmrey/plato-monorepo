@@ -5,7 +5,7 @@ import { PageSkeleton, Skeleton } from "@/core/components/PageSkeleton.tsx";
  * e por isso se auto-espaça (o container do HistoryPage não tem gap).
  */
 const SessionCardSkeleton = () => (
-    <div className="bg-card border border-border rounded-xl p-4 mb-3">
+    <div className="surface p-4 mb-3">
         <div className="flex items-start justify-between gap-4 mb-3">
             <div className="flex flex-col gap-1.5">
                 <Skeleton className="h-4 w-32" />

@@ -14,7 +14,7 @@ export const CoachContextCard = () => {
     if (!isLoaded) return null;
 
     return (
-        <section className="mx-4 mb-4 bg-card border border-border rounded-xl">
+        <section className="mx-4 mb-4 rounded-xl bg-muted/40">
             <div className="px-4 pt-4 pb-2">
                 <h2 className="text-[15px] font-medium tracking-[-0.02em]">Coach</h2>
                 <p className="text-[13px] text-muted-foreground mt-0.5">

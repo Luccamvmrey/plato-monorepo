@@ -42,6 +42,10 @@ interface ActiveWorkoutActions {
     setExerciseOrder: (order: number[]) => void;
     setExerciseWeight: (exerciseId: number, weight: number | null) => void;
     undoLastSet: (exerciseId: number) => void;
+    /** Corrige uma série já registrada. `index` é a posição em `pendingSets`. */
+    updatePendingSet: (index: number, patch: Partial<Pick<SessionSetPayload, "actualWeight" | "actualReps" | "rpe" | "equipmentWeight">>) => void;
+    /** Apaga uma série já registrada e renumera as seguintes do mesmo exercício. */
+    removePendingSet: (index: number) => void;
     startRest: () => void;
     adjustRest: (deltaSeconds: number) => void;
     dismissRest: () => void;
@@ -123,6 +127,42 @@ export const useActiveWorkoutStore = create<ActiveWorkoutState & ActiveWorkoutAc
                             pendingSets: pendingSets.filter((_, index) => index !== lastIndex),
                         },
                     };
+                }),
+
+            // As séries vivem no aparelho até o fim do treino (o servidor só guarda o
+            // rascunho), então corrigir uma é só trocar a linha: o próximo envio de
+            // rascunho e a conclusão já levam o valor certo.
+            updatePendingSet: (index, patch) =>
+                set((state) => {
+                    if (!state.activeSession?.pendingSets[index]) return state;
+
+                    return {
+                        activeSession: {
+                            ...state.activeSession,
+                            pendingSets: state.activeSession.pendingSets.map((pending, i) =>
+                                i === index ? { ...pending, ...patch } : pending
+                            ),
+                        },
+                    };
+                }),
+
+            removePendingSet: (index) =>
+                set((state) => {
+                    const removed = state.activeSession?.pendingSets[index];
+                    if (!state.activeSession || !removed) return state;
+
+                    // setNumber tem que continuar 1..n: a pilha conta séries pela
+                    // quantidade, mas o servidor e o histórico leem o número.
+                    let next = 0;
+                    const pendingSets = state.activeSession.pendingSets
+                        .filter((_, i) => i !== index)
+                        .map((pending) =>
+                            pending.exerciseId === removed.exerciseId
+                                ? { ...pending, setNumber: ++next }
+                                : pending
+                        );
+
+                    return { activeSession: { ...state.activeSession, pendingSets } };
                 }),
 
             startRest: () =>

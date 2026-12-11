@@ -19,7 +19,7 @@ const RedundancyNotice = ({ groups, onInspect }: RedundancyNoticeProps) => {
     if (groups.length === 0) return null;
 
     return (
-        <section className="flex flex-col gap-2 p-4 rounded-xl bg-card border border-border">
+        <section className="flex flex-col gap-2 p-4 surface">
             <h2 className="flex items-start gap-2 text-[14px] font-medium">
                 <Info className="size-4 text-muted-foreground shrink-0 mt-0.5" aria-hidden />
                 Movimentos repetidos

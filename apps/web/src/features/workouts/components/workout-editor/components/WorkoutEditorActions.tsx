@@ -1,6 +1,7 @@
 import { Button } from "@/components/ui/button.tsx";
 import { Check, Save } from "lucide-react";
 import { useKeyboardOpen } from "@/core/hooks/useKeyboardOpen.ts";
+import { FloatingActionBar } from "@/core/components/FloatingActionBar.tsx";
 import { cn } from "@/lib/utils";
 
 interface WorkoutEditorActionsProps {
@@ -13,21 +14,14 @@ export const WorkoutEditorActions = ({ formId, isSaving, isSuccess }: WorkoutEdi
     const isKeyboardOpen = useKeyboardOpen();
 
     return (
-        <div
-            className={cn(
-                // Mesmo padrão da ActiveWorkoutActions: fixa acima da NavBar. Em fluxo
-                // normal este botão caía abaixo da dobra com 6 exercícios (y 856).
-                "fixed bottom-navbar inset-x-0 p-4 pb-3 bg-background/95 backdrop-blur-sm border-t border-border",
-                // Salvar nunca é a próxima ação no meio de um campo de séries/reps, e
-                // com o teclado aberto esta faixa é justamente a região ocluída.
-                isKeyboardOpen && "hidden"
-            )}
-        >
+        // Salvar nunca é a próxima ação no meio de um campo de séries/reps, e com o
+        // teclado aberto esta faixa é justamente a região ocluída.
+        <FloatingActionBar aboveNav hidden={isKeyboardOpen}>
             <Button
                 form={formId}
                 variant="default"
                 className={cn(
-                    "w-full h-14 rounded-xl font-medium tracking-tight gap-2 transition-colors",
+                    "w-full h-12 rounded-2xl font-medium tracking-tight gap-2 transition-colors",
                     isSuccess && "bg-success text-success-foreground hover:bg-success/90"
                 )}
                 type="submit"
@@ -40,6 +34,6 @@ export const WorkoutEditorActions = ({ formId, isSaving, isSuccess }: WorkoutEdi
                 )}
                 {isSaving ? "Salvando..." : isSuccess ? "Salvo!" : "Salvar Treino"}
             </Button>
-        </div>
+        </FloatingActionBar>
     );
 };

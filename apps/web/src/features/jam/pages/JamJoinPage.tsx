@@ -98,7 +98,7 @@ const JamJoinPage = () => {
             </p>
 
             {needsInstallForPush && (
-                <p className="text-[13px] text-muted-foreground rounded-xl bg-card border border-border px-4 py-3">
+                <p className="text-[13px] text-muted-foreground surface px-4 py-3">
                     No iPhone, o aviso de "sua vez" com a tela apagada só chega com o Plato na tela de
                     início: toque em Compartilhar e depois em "Adicionar à Tela de Início".
                 </p>

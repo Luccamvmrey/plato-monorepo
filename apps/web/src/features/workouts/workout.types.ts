@@ -45,6 +45,12 @@ export interface SessionSet extends PrismaSessionSet {
     exercise?: Exercise;
 }
 
+/** Uma série de aquecimento. `weight` null = sem carga (barra vazia, mobilidade). */
+export interface WarmupSet {
+    weight: number | null;
+    reps: number;
+}
+
 export interface SessionExercise extends PrismaSessionExercise {
     exercise: Exercise;
 }
@@ -102,6 +108,8 @@ export interface EnrichedExerciseRecord {
      * bi-set que não está mais lado a lado não é bi-set.
      */
     group: GroupMembership | null;
+    /** Aquecimento desta sessão. Fora de `logs` de propósito: não conta como série. */
+    warmupSets: WarmupSet[];
     logs: SessionSet[];
     status: ExerciseStatus;
     effectiveTargetSets: number;

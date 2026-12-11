@@ -17,7 +17,7 @@ export const BodyWeightCard = () => {
     } = useBodyWeightCardLogic();
 
     return (
-        <div className="mx-4 mb-4 bg-card border rounded-xl p-4">
+        <div className="mx-4 mb-4 surface p-4">
             <div className="flex items-start justify-between gap-3 mb-3">
                 <p className="text-[13px] text-muted-foreground">
                     Peso corporal

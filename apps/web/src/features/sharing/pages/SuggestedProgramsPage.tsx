@@ -63,7 +63,7 @@ const SuggestedProgramsPage = () => {
                             <motion.div key={plan.token} variants={staggerItem}>
                                 <Link
                                     href={`${path.SHARED}/${plan.token}`}
-                                    className="flex items-center gap-3 rounded-xl bg-card border border-border p-4 transition-transform active:scale-[0.98]"
+                                    className="flex items-center gap-3 surface p-4 transition-transform active:scale-[0.98]"
                                 >
                                     <div className="flex-1 min-w-0">
                                         <h2 className="text-[17px] font-semibold tracking-[-0.02em] leading-tight">{plan.name}</h2>

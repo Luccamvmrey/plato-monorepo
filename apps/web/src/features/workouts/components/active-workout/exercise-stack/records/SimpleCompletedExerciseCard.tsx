@@ -26,7 +26,7 @@ const SimpleCompletedExerciseCard = ({ record, lastWeight, onAddExtraSet }: Simp
     const loggedWeight = record.logs[0]?.actualWeight;
 
     return (
-        <div className="rounded-xl bg-card border border-border">
+        <div className="surface">
             <button
                 type="button"
                 aria-expanded={isOpen}

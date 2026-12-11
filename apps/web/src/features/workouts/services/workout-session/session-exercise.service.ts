@@ -1,5 +1,5 @@
 import api from "@/core/api";
-import type { ExerciseHistoryMap, SessionExercise } from "@/features/workouts/workout.types.ts";
+import type { ExerciseHistoryMap, SessionExercise, WarmupSet } from "@/features/workouts/workout.types.ts";
 
 export const SessionExerciseService = {
     list: async (sessionId: number) => {
@@ -24,6 +24,14 @@ export const SessionExerciseService = {
         const { data } = await api.patch<SessionExercise>(
             `/sessions/${sessionId}/exercises/${sessionExerciseId}/skip`,
             { skipped }
+        );
+        return data;
+    },
+
+    setWarmup: async (sessionId: number, sessionExerciseId: number, sets: WarmupSet[]) => {
+        const { data } = await api.put<SessionExercise>(
+            `/sessions/${sessionId}/exercises/${sessionExerciseId}/warmup`,
+            { sets }
         );
         return data;
     },

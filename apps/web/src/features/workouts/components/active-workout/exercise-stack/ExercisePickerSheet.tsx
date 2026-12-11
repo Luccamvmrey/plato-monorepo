@@ -107,7 +107,7 @@ const ExercisePickerSheet = ({ title, triggerLabel, onSelect, isPending }: Exerc
                                 onSelect(exercise);
                                 handleOpenChange(false);
                             }}
-                            className="flex items-center gap-3 px-3 py-3 rounded-xl border border-border bg-card text-left transition-colors hover:bg-muted/40 disabled:opacity-50"
+                            className="flex items-center gap-3 px-3 py-3 rounded-2xl bg-muted/50 text-left transition-colors hover:bg-muted/40 disabled:opacity-50"
                         >
                             <div className="flex-1 min-w-0 flex flex-col gap-0.5">
                                 <span className="text-sm font-medium tracking-tight truncate">

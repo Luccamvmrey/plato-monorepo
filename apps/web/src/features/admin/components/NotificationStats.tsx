@@ -7,7 +7,7 @@ const KIND_LABEL: Record<AdminMetrics["notifications"][number]["kind"], string> 
 };
 
 export const NotificationStats = ({ notifications }: { notifications: AdminMetrics["notifications"] }) => (
-    <section className="bg-card border border-border rounded-xl p-4 flex flex-col gap-3">
+    <section className="surface p-4 flex flex-col gap-3">
         <h2 className="text-[17px] font-semibold tracking-[-0.02em]">Notificações automáticas</h2>
 
         <ul className="flex flex-col gap-3">

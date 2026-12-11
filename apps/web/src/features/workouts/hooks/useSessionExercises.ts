@@ -1,5 +1,6 @@
 import { useAppMutation } from "@/core/hooks/useAppMutation";
 import { SessionExerciseService } from "@/features/workouts/services/workout-session/session-exercise.service.ts";
+import type { WarmupSet } from "@/features/workouts/workout.types.ts";
 
 /**
  * Mudanças de plano dentro da sessão ativa.
@@ -30,6 +31,13 @@ export const useSessionExercises = (sessionId?: number) => {
         invalidateQueries: SESSION_KEYS,
     });
 
+    // Só a pilha lê o aquecimento; o histórico de prescrição não muda com ele.
+    const setWarmupMutation = useAppMutation({
+        mutationFn: ({ sessionExerciseId, sets }: { sessionExerciseId: number; sets: WarmupSet[] }) =>
+            SessionExerciseService.setWarmup(sessionId!, sessionExerciseId, sets),
+        invalidateQueries: [["activeSession"]],
+    });
+
     const removeExerciseMutation = useAppMutation({
         mutationFn: (sessionExerciseId: number) =>
             SessionExerciseService.remove(sessionId!, sessionExerciseId),
@@ -41,6 +49,7 @@ export const useSessionExercises = (sessionId?: number) => {
         substituteExerciseMutation,
         skipExerciseMutation,
         removeExerciseMutation,
+        setWarmupMutation,
         isMutating:
             addExerciseMutation.isPending ||
             substituteExerciseMutation.isPending ||

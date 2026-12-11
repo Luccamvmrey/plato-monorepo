@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { useKeyboardOpen } from "@/core/hooks/useKeyboardOpen.ts";
+import { FloatingActionBar } from "@/core/components/FloatingActionBar.tsx";
 import { cn } from "@/lib/utils.ts";
 import { useActiveWorkoutStore } from "@/features/workouts/stores/active-workout.store";
 import { RestTimerBar } from "./RestTimerBar";
@@ -31,7 +32,7 @@ export const ActiveWorkoutActions = ({
             onClick={onFinishClick}
             disabled={isFinishPending || isCancelPending}
             className={cn(
-                "h-12 rounded-lg font-medium text-[15px] tracking-[-0.01em] transition-all",
+                "h-12 rounded-2xl font-medium text-[15px] tracking-[-0.01em] transition-all",
                 isAllCompleted
                     ? "bg-success text-success-foreground"
                     : "bg-muted text-muted-foreground",
@@ -43,17 +44,9 @@ export const ActiveWorkoutActions = ({
     );
 
     return (
-        <div
-            className={cn(
-                // Sem NavBar durante a sessão, a barra encosta no fundo e carrega o
-                // inset do home indicator ela mesma.
-                "fixed bottom-0 inset-x-0 z-40 px-4 pt-3 pb-[calc(var(--safe-bottom)+0.75rem)] bg-background/95 backdrop-blur-sm border-t border-border",
-                // Finishing is never the next action while logging a set, and this
-                // bar sits directly over the RPE selector and confirm button once
-                // the keyboard is up.
-                isKeyboardOpen && "hidden"
-            )}
-        >
+        // Finishing is never the next action while logging a set, and this bar sits
+        // directly over the RPE selector and confirm button once the keyboard is up.
+        <FloatingActionBar hidden={isKeyboardOpen}>
             {/* Uma linha só: o descanso ocupa o lugar do Finalizar enquanto corre.
                 Empilhados, os dois cobriam o botão de confirmar a próxima série. */}
             {/* A vez do parceiro pode durar o quanto ele quiser: o Finalizar encolhe ao
@@ -68,6 +61,6 @@ export const ActiveWorkoutActions = ({
             ) : (
                 finishButton("w-full")
             )}
-        </div>
+        </FloatingActionBar>
     );
 };

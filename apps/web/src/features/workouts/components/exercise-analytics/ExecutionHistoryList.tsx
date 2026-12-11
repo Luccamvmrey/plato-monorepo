@@ -19,7 +19,7 @@ export const ExecutionHistoryList = ({ executions }: { executions: ExerciseExecu
     const rows = showAll ? newestFirst : newestFirst.slice(0, INITIAL_ROWS);
 
     return (
-        <section className="bg-card border border-border rounded-xl">
+        <section className="surface">
             <h2 className="px-4 pt-4 pb-2 text-[15px] font-medium tracking-[-0.02em]">Últimas sessões</h2>
 
             <ul className="px-4">

@@ -36,7 +36,7 @@ export const TrackingModeChoiceSheet = ({ open, onCancel, onChoose }: TrackingMo
                         key={mode.value}
                         type="button"
                         onClick={() => onChoose(mode.value)}
-                        className="flex flex-col gap-1 p-4 rounded-xl bg-card border border-border text-left transition-transform active:scale-[0.98]"
+                        className="flex flex-col gap-1 p-4 rounded-2xl bg-muted/50 text-left transition-transform active:scale-[0.98]"
                     >
                         <span className="text-[17px] font-semibold tracking-[-0.02em]">{mode.label}</span>
                         <span className="text-[14px] text-muted-foreground leading-snug">{mode.description}</span>

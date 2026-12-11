@@ -191,7 +191,7 @@ const WorkoutListItem = ({ workout, isLastDone, cycleEntry, cycleTotal, isFeatur
     }
 
     return (
-        <div className="rounded-xl bg-card border border-border">
+        <div className="surface">
             <div className="flex items-center gap-2 pr-3">
                 <button
                     type="button"

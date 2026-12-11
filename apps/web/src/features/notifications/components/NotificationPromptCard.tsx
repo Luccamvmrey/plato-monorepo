@@ -28,7 +28,7 @@ export const NotificationPromptCard = ({ completedAt }: NotificationPromptCardPr
             <motion.section
                 initial={{ opacity: 0, y: 8 }}
                 animate={{ opacity: 1, y: 0 }}
-                className="bg-card border border-border rounded-xl p-4 flex flex-col gap-3"
+                className="surface p-4 flex flex-col gap-3"
             >
                 <div>
                     <h2 className="text-[15px] font-medium">Quer um lembrete para treinar?</h2>

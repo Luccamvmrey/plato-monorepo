@@ -1,4 +1,5 @@
-import { Check } from "lucide-react";
+import { Check, Pencil } from "lucide-react";
+import { cn } from "@/lib/utils.ts";
 import type { SessionSet } from "@/features/workouts/workout.types.ts";
 import { UNITS } from "@/core/constants/units.ts";
 import { formatWeightPtBr } from "@plato/shared";
@@ -7,11 +8,22 @@ type CompletedSetRowProps = {
     log: SessionSet;
     /** Desvio em relação à carga prescrita. A comparação é feita no card, que tem o advice. */
     deviation?: "up" | "down";
+    /** Com ele a linha vira botão de correção. Sem ele (sessão legada, histórico), só leitura. */
+    onEdit?: () => void;
 };
 
 /** Uma linha de uma lista: quem a usa desenha o contêiner e os divisores. */
-export const CompletedSetRow = ({ log, deviation }: CompletedSetRowProps) => (
-    <div className="flex items-center gap-2.5 h-10 px-3">
+export const CompletedSetRow = ({ log, deviation, onEdit }: CompletedSetRowProps) => {
+    const Row = onEdit ? "button" : "div";
+
+    return (
+    <Row
+        {...(onEdit ? { type: "button" as const, onClick: onEdit, "aria-label": `Corrigir ${UNITS.SINGLE_SET} ${log.setNumber}` } : {})}
+        className={cn(
+            "w-full flex items-center gap-2.5 h-10 px-3 text-left",
+            onEdit && "active:bg-muted/50 transition-colors"
+        )}
+    >
         <Check className="size-4 text-success shrink-0" strokeWidth={2.5} aria-hidden />
         <span className="text-[13px] text-muted-foreground tabular-nums w-11 shrink-0">
             {UNITS.SINGLE_SET} {log.setNumber}
@@ -37,5 +49,7 @@ export const CompletedSetRow = ({ log, deviation }: CompletedSetRowProps) => (
                 RPE {log.rpe}
             </span>
         )}
-    </div>
-);
+        {onEdit && <Pencil className="size-3.5 text-muted-foreground/50 shrink-0" aria-hidden />}
+    </Row>
+    );
+};

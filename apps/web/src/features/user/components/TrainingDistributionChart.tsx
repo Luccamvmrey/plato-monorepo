@@ -11,7 +11,7 @@ export const TrainingDistributionChart = ({ distribution }: TrainingDistribution
     const sorted = distribution.slice().sort((a, b) => b.percentage - a.percentage);
 
     return (
-        <section className="mx-4 mb-4 bg-card border border-border rounded-xl p-4 flex flex-col gap-3">
+        <section className="mx-4 mb-4 surface p-4 flex flex-col gap-3">
             <h2 className="text-[15px] font-medium tracking-[-0.02em]">Distribuição do volume</h2>
 
             {sorted.length === 0 ? (

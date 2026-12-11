@@ -1,7 +1,7 @@
 import { PageSkeleton, Skeleton } from "@/core/components/PageSkeleton.tsx";
 
 const SectionSkeleton = ({ bodyClassName }: { bodyClassName: string }) => (
-    <div className="mx-4 mb-4 bg-card border border-border rounded-xl p-4 flex flex-col gap-4">
+    <div className="mx-4 mb-4 surface p-4 flex flex-col gap-4">
         <Skeleton className="h-3.5 w-2/5" />
         <Skeleton className={bodyClassName} />
     </div>

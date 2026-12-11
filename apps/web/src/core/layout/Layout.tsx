@@ -6,7 +6,6 @@ import { cn } from "@/lib/utils.ts";
 import { useNotificationLifecycle } from "@/features/notifications/hooks/useNotificationLifecycle.ts";
 import { useRestAlert } from "@/features/notifications/hooks/useRestAlert.ts";
 import { useSessionDraftSync } from "@/features/workouts/hooks/useSessionDraftSync.ts";
-import { ActiveSessionBanner } from "@/features/workouts/components/active-workout/components/ActiveSessionBanner.tsx";
 import { useSessionFocusMode } from "@/features/workouts/hooks/useSessionFocusMode.ts";
 
 const Layout = ({ children }: PropsWithChildren) => {
@@ -24,10 +23,9 @@ const Layout = ({ children }: PropsWithChildren) => {
         <main className={cn("min-h-dvh flex flex-1 flex-col", reservesNavBar && "pb-navbar")}>
             {/* The NavBar is hidden while the keyboard is up, so the space it
                 reserves has to be given back — otherwise the padding alone keeps
-                the content pushed above the fold. pb-navbar/mb-navbar carregam o
-                env(safe-area-inset-bottom) junto com a altura da barra. */}
-            <ActiveSessionBanner />
-            <div className={cn("flex-1 p-4", reservesNavBar && "mb-navbar")}>
+                the content pushed above the fold. pb-navbar carrega o
+                env(safe-area-inset-bottom) e a cápsula da sessão, quando há. */}
+            <div className="flex-1 p-4 pt-[calc(env(safe-area-inset-top)+1rem)]">
                 {children}
             </div>
             {!isFocusMode && <NavBar />}

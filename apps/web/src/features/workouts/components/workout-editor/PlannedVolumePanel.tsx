@@ -68,7 +68,7 @@ const PlannedVolumePanel = ({
     const fragile = rows.filter((row) => row.onlyThisWorkout);
 
     return (
-        <section className="bg-card border border-border rounded-xl">
+        <section className="surface">
             <button
                 type="button"
                 aria-expanded={isOpen}

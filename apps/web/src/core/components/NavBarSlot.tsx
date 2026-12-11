@@ -7,46 +7,27 @@ type NavBarSlotProps = {
     link: string;
     slotIcon: LucideIcon;
     label: string;
-    showBadge?: boolean;
 };
 
-export const NavBarSlot = ({ link, slotIcon, label, showBadge }: NavBarSlotProps) => {
+export const NavBarSlot = ({ link, slotIcon, label }: NavBarSlotProps) => {
     const [, navigate] = useLocation();
     const Icon = slotIcon;
     const [isActive] = useRoute(`${link}/:id?`)
 
-    const handleClick = () => {
-        navigate(link);
-    }
-
     return (
-        // Era um <div onClick>: sem role, sem tabIndex, invisível para leitor de tela
-        // e inalcançável por teclado — a navegação principal do app inteiro.
-        // 64px já passa da diretriz de 44px, então só a semântica mudou.
+        // A aba ativa ganha uma pílula interna, como nas barras flutuantes do iOS 26: o
+        // azul sozinho num ícone de 20px se perdia contra o vidro.
         <button
             type="button"
             aria-current={isActive ? "page" : undefined}
-            className="flex flex-col items-center justify-center gap-2 size-[64px] rounded-xl outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
-            onClick={handleClick}
+            className={cn(
+                "flex-1 h-full flex flex-col items-center justify-center gap-0.5 rounded-full outline-none transition-colors focus-visible:ring-3 focus-visible:ring-ring/50",
+                isActive ? "bg-primary/[0.14] text-primary" : "text-muted-foreground"
+            )}
+            onClick={() => navigate(link)}
         >
-            <div className="relative size-8 flex items-center justify-center">
-                <Icon className={isActive ? "text-primary" : "text-muted-foreground"}/>
-
-                {showBadge && (
-                    <>
-                        <span
-                            aria-hidden="true"
-                            className="absolute top-0 right-0 size-2.5 bg-primary rounded-full border-2 border-background animate-pulse"/>
-                        {/* O ponto pulsante é puramente visual; sem isto o leitor de
-                            tela anuncia "Sessão" igual a qualquer outra aba. */}
-                        <span className="sr-only">— sessão em andamento</span>
-                    </>
-                )}
-            </div>
-            <span className={cn(
-                "text-sm",
-                isActive ? "text-primary font-medium" : "text-muted-foreground"
-            )}>
+            <Icon className="size-5" strokeWidth={isActive ? 2.25 : 1.75} />
+            <span className={cn("text-[11px]", isActive && "font-medium")}>
                 {label}
             </span>
         </button>

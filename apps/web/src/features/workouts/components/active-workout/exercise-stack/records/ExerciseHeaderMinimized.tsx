@@ -12,7 +12,7 @@ const ExerciseHeaderMinimized = ({ record, onClick }: ExerciseHeaderMinimizedPro
         type="button"
         aria-expanded={false}
         onClick={onClick}
-        className="w-full min-h-14 flex items-center gap-3 px-4 py-3 text-left rounded-xl bg-card border border-border transition-transform active:scale-[0.99]"
+        className="w-full min-h-14 flex items-center gap-3 px-4 py-3 text-left surface transition-transform active:scale-[0.99]"
     >
         <CheckCircle2 className="size-5 text-success shrink-0" />
         <span className="flex-1 min-w-0 text-[14px] font-medium truncate">{record.exercise.name}</span>

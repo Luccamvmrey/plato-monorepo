@@ -16,7 +16,7 @@ type Props = {
 
 /** Um cartão dividido, não três caixas: em caixas estreitas "4.703 kg" quebrava em duas linhas. */
 const SummaryMetricsGrid = ({ lead, metrics }: Props) => (
-    <motion.section variants={staggerItem} className="bg-card border border-border rounded-xl">
+    <motion.section variants={staggerItem} className="surface">
         {lead && (
             <div className="p-4 border-b border-border">
                 <p className="text-[13px] text-muted-foreground">{lead.label}</p>

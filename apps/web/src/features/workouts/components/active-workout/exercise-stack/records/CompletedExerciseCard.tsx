@@ -1,5 +1,8 @@
 import { CheckCircle2, ChevronUp, Plus } from "lucide-react";
 import { CompletedSetRow } from "./CompletedSetRow";
+import EditSetSheet from "./EditSetSheet";
+import WarmupSummary from "./WarmupSummary";
+import { useEditPendingSet } from "@/features/workouts/hooks/useEditPendingSet.ts";
 import type { EnrichedExerciseRecord } from "@/features/workouts/workout.types.ts";
 
 type CompletedExerciseCardProps = {
@@ -8,8 +11,11 @@ type CompletedExerciseCardProps = {
     onAddExtraSet?: () => void;
 };
 
-const CompletedExerciseCard = ({ record, onHeaderClick, onAddExtraSet }: CompletedExerciseCardProps) => (
-    <div className="rounded-xl bg-card border border-border">
+const CompletedExerciseCard = ({ record, onHeaderClick, onAddExtraSet }: CompletedExerciseCardProps) => {
+    const editSet = useEditPendingSet();
+
+    return (
+    <div className="rounded-2xl bg-card">
         <button
             type="button"
             aria-expanded
@@ -25,8 +31,13 @@ const CompletedExerciseCard = ({ record, onHeaderClick, onAddExtraSet }: Complet
         </button>
 
         <div className="divide-y divide-border border-t border-border">
+            <WarmupSummary sets={record.warmupSets} />
             {record.logs.map((log) => (
-                <CompletedSetRow key={log.id} log={log} />
+                <CompletedSetRow
+                    key={log.id}
+                    log={log}
+                    onEdit={editSet.isEditable(log) ? () => editSet.open(log) : undefined}
+                />
             ))}
         </div>
 
@@ -40,7 +51,16 @@ const CompletedExerciseCard = ({ record, onHeaderClick, onAddExtraSet }: Complet
                 Série extra
             </button>
         )}
+
+        <EditSetSheet
+            exerciseName={record.exercise.name}
+            log={editSet.editing}
+            onClose={editSet.close}
+            onSave={editSet.save}
+            onRemove={editSet.remove}
+        />
     </div>
-);
+    );
+};
 
 export default CompletedExerciseCard;

@@ -11,7 +11,7 @@ export const CoachSessionMessage = ({ sessionId }: { sessionId: number }) => {
     if (!message) return null;
 
     return (
-        <section className="flex gap-3 rounded-xl border border-border bg-card px-4 py-3">
+        <section className="flex gap-3 surface px-4 py-3">
             <MessageSquareText className="size-4 shrink-0 mt-0.5 text-muted-foreground" />
             <div className="flex flex-col gap-0.5 min-w-0">
                 <p className="text-[13px] font-medium text-muted-foreground">Recado do coach</p>

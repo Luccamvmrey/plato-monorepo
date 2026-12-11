@@ -17,7 +17,7 @@ export const RestTimerBar = () => {
     }
 
     return (
-        <div className="flex flex-col gap-2">
+        <div className="flex flex-col gap-2 px-2 pt-1 pb-1">
             <div className="flex items-center gap-2">
                 <div className="flex-1 flex items-baseline gap-2 min-w-0">
                     <span role="timer" className="text-[22px] font-semibold tabular-nums tracking-[-0.02em]">
@@ -27,7 +27,7 @@ export const RestTimerBar = () => {
                 </div>
                 <Button
                     variant="secondary"
-                    className="h-11 w-12 tabular-nums"
+                    className="h-11 w-12 rounded-2xl tabular-nums"
                     aria-label={`Diminuir ${ADJUST_STEP_SECONDS} segundos`}
                     onClick={() => adjustRest(-ADJUST_STEP_SECONDS)}
                 >
@@ -35,13 +35,13 @@ export const RestTimerBar = () => {
                 </Button>
                 <Button
                     variant="secondary"
-                    className="h-11 w-12 tabular-nums"
+                    className="h-11 w-12 rounded-2xl tabular-nums"
                     aria-label={`Aumentar ${ADJUST_STEP_SECONDS} segundos`}
                     onClick={() => adjustRest(ADJUST_STEP_SECONDS)}
                 >
                     +{ADJUST_STEP_SECONDS}
                 </Button>
-                <Button variant="ghost" className="h-11 px-3" onClick={dismissRest}>
+                <Button variant="ghost" className="h-11 px-3 rounded-2xl" onClick={dismissRest}>
                     Pular
                 </Button>
             </div>
