@@ -50,4 +50,14 @@ const remove = async (req: Request, res: Response) => {
     res.status(204).send();
 };
 
-export { list, add, substitute, setSkipped, remove };
+const setWarmup = async (req: Request, res: Response) => {
+    const userId = getUserId(req);
+    const sessionId = extractId(req);
+    const sessionExerciseId = extractId(req, "sessionExerciseId");
+
+    const result = await sessionExerciseService.setWarmup(userId, sessionId, sessionExerciseId, req.body);
+
+    res.json(result);
+};
+
+export { list, add, substitute, setSkipped, setWarmup, remove };

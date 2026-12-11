@@ -42,7 +42,7 @@ export const UserActivityList = ({
     hasFilters,
     onClearFilters,
 }: UserActivityListProps) => (
-    <section className="bg-card border border-border rounded-xl overflow-hidden">
+    <section className="surface overflow-hidden">
         <div className="flex flex-col gap-3 p-4">
             <h2 className="text-[17px] font-semibold tracking-[-0.02em]">Quem está treinando</h2>
 

@@ -63,7 +63,10 @@ export const useHistoryLogic = () => {
 
     const isLoading = sessionsLoading;
 
+    // O treino aberto fica fora: as séries dele ainda estão no aparelho, então o card
+    // dizia "0 sets", e a volta para ele já é a cápsula acima da NavBar.
     const filteredSessions = useMemo(() => sessions?.filter(session => {
+        if (!session.completedAt) return false;
         if (selectedFilter === "all") {
             return session.workout?.isActive !== false;
         }

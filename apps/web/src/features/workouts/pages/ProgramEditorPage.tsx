@@ -1,4 +1,5 @@
 import { motion, type Variants } from "framer-motion";
+import { FloatingActionBar } from "@/core/components/FloatingActionBar.tsx";
 import { ArrowLeft, Save } from "lucide-react";
 import { Button } from "@/components/ui/button.tsx";
 import { Input } from "@/components/ui/input.tsx";
@@ -10,7 +11,6 @@ import { InlineErrorBanner } from "@/core/components/InlineErrorBanner";
 import { useKeyboardOpen } from "@/core/hooks/useKeyboardOpen.ts";
 import { useProgramEditorLogic } from "@/features/workouts/hooks/useProgramEditorLogic.ts";
 import ProgramCycleEditor from "@/features/workouts/components/program/ProgramCycleEditor.tsx";
-import { cn } from "@/lib/utils.ts";
 
 const enterAnimation: Variants = {
     hidden: { opacity: 0, y: 10 },
@@ -113,21 +113,16 @@ const ProgramEditorPage = () => {
             {/* Mesmo padrão da WorkoutEditorActions: barra fixa acima da NavBar, que
                 some com o teclado aberto — salvar nunca é a próxima ação enquanto se
                 digita o nome, e é justamente essa faixa que o teclado oclui. */}
-            <div
-                className={cn(
-                    "fixed bottom-navbar inset-x-0 p-4 pb-3 bg-background/95 backdrop-blur-sm border-t border-border",
-                    isKeyboardOpen && "hidden"
-                )}
-            >
+            <FloatingActionBar aboveNav hidden={isKeyboardOpen}>
                 <Button
-                    className="w-full h-[52px] font-medium tracking-[-0.01em] gap-2"
+                    className="w-full h-12 rounded-2xl font-medium tracking-[-0.01em] gap-2"
                     onClick={handleSubmit}
                     disabled={!canSubmit}
                 >
                     {isPending ? <Spinner data-icon="inline-start" /> : <Save data-icon="inline-start" />}
                     {isPending ? "Salvando..." : isNew ? "Criar programa" : "Salvar programa"}
                 </Button>
-            </div>
+            </FloatingActionBar>
         </motion.div>
     );
 };

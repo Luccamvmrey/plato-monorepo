@@ -10,6 +10,7 @@ import { createSessionSetSchema, updateSessionSetSchema } from "./session-set/se
 import {
     addSessionExerciseSchema,
     skipSessionExerciseSchema,
+    warmupSetsSchema,
     substituteSessionExerciseSchema,
 } from "./session-exercise/session-exercise.schema";
 
@@ -47,6 +48,11 @@ router.patch(
     "/:id/exercises/:sessionExerciseId/skip",
     validateBody(skipSessionExerciseSchema),
     sessionExerciseController.setSkipped
+);
+router.put(
+    "/:id/exercises/:sessionExerciseId/warmup",
+    validateBody(warmupSetsSchema),
+    sessionExerciseController.setWarmup
 );
 router.delete("/:id/exercises/:sessionExerciseId", sessionExerciseController.remove);
 

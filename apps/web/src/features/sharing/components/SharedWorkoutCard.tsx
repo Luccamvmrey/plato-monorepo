@@ -16,7 +16,7 @@ const SharedWorkoutCard = ({ workout, showHeader }: SharedWorkoutCardProps) => {
     const membership = buildGroupMembership(workout.exercises);
 
     return (
-        <section className="rounded-xl bg-card border border-border">
+        <section className="surface">
             {showHeader && (
                 <header className="px-4 pt-4 pb-3">
                     <h2 className="text-[17px] font-semibold tracking-[-0.02em] leading-tight">{workout.name}</h2>

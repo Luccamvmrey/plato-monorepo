@@ -14,7 +14,7 @@ export const TrainingCalendarCard = ({ calendar }: { calendar: TrainingCalendar 
     const { weeks, monthLabels, last28Days, perWeek } = calendar;
 
     return (
-        <section aria-label="Frequência de treino" className="bg-card border border-border rounded-xl p-4 flex flex-col gap-4">
+        <section aria-label="Frequência de treino" className="surface p-4 flex flex-col gap-4">
             <div className="flex items-end justify-between gap-4">
                 <div>
                     <p className="text-[32px] font-semibold tracking-[-0.03em] leading-none tabular-nums">

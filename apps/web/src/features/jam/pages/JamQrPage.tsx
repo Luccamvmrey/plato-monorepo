@@ -1,4 +1,5 @@
 import { ChevronLeft } from "lucide-react";
+import { FloatingActionBar } from "@/core/components/FloatingActionBar.tsx";
 import { useParams } from "wouter";
 import { Button } from "@/components/ui/button.tsx";
 import { Skeleton } from "@/components/ui/skeleton.tsx";
@@ -49,25 +50,25 @@ const JamQrPage = () => {
                         <h2 className="text-[20px] font-semibold tracking-[-0.02em] leading-tight">{jam.workout.name}</h2>
                     </header>
 
-                    <section aria-label="Convite" className="rounded-xl bg-card border border-border p-4">
+                    <section aria-label="Convite" className="surface p-4">
                         <JamInvite jam={jam} />
                     </section>
 
-                    <section aria-label="Quem está na jam" className="flex flex-col gap-1 rounded-xl bg-card border border-border px-4 py-3">
+                    <section aria-label="Quem está na jam" className="flex flex-col gap-1 surface px-4 py-3">
                         <h3 className="text-[13px] font-medium text-muted-foreground tabular-nums">{memberLabel}</h3>
                         <JamMemberList members={jam.members} hostUserId={jam.hostUserId} currentUserId={currentUserId} />
                     </section>
                 </>
             )}
 
-            <div className="fixed bottom-navbar inset-x-0 z-50 p-4 bg-background/95 backdrop-blur-sm border-t border-border">
+            <FloatingActionBar aboveNav>
                 <Button
                     onClick={handleStart}
-                    className="w-full h-12 rounded-lg font-medium text-[15px] tracking-[-0.01em]"
+                    className="w-full h-12 rounded-2xl font-medium text-[15px] tracking-[-0.01em]"
                 >
                     Ir para o treino
                 </Button>
-            </div>
+            </FloatingActionBar>
         </div>
     );
 };

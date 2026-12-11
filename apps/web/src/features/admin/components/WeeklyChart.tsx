@@ -66,7 +66,7 @@ export const WeeklyChart = ({ weekly, metric, onMetricChange, weeks, onWeeksChan
     const isRate = metric === "completionRate";
 
     return (
-        <section className="bg-card border border-border rounded-xl p-4 flex flex-col gap-4">
+        <section className="surface p-4 flex flex-col gap-4">
             <div className="flex items-center justify-between gap-3">
                 <h2 className="text-[17px] font-semibold tracking-[-0.02em]">Por semana</h2>
                 <Select value={String(weeks)} onValueChange={(value) => onWeeksChange(Number(value) as ChartWeeks)}>

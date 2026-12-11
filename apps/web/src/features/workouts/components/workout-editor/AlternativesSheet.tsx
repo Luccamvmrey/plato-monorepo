@@ -66,7 +66,7 @@ const AlternativesSheet = ({ target, onClose, onSelect, isPending }: Alternative
                     {data?.alternatives.map((alternative) => (
                         <div
                             key={alternative.id}
-                            className="flex items-center gap-3 px-3 py-3 rounded-xl border border-border bg-card"
+                            className="flex items-center gap-3 px-3 py-3 rounded-2xl bg-muted/50"
                         >
                             <div className="flex-1 min-w-0 flex flex-col gap-1">
                                 <span className="text-sm font-medium tracking-tight truncate">

@@ -1522,6 +1522,42 @@
           "response": []
         },
         {
+          "name": "Aquecimento do exercício",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"sets\": [\n    {\n      \"weight\": 20,\n      \"reps\": 10\n    },\n    {\n      \"weight\": 40,\n      \"reps\": 5\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/sessions/{{sessionId}}/exercises/{{sessionExerciseId}}/warmup",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "sessions",
+                "{{sessionId}}",
+                "exercises",
+                "{{sessionExerciseId}}",
+                "warmup"
+              ]
+            },
+            "description": "Substitui o aquecimento do exercício na sessão aberta. Body (Zod `warmupSetsSchema`): `{ sets: { weight: number | null, reps: int 1-100 }[] }`, até 10 itens; lista vazia apaga. Fica em `SessionExercise.warmupSets`, fora de SessionSet: não entra em volume, PR, progressão nem análises. Erros: 400 validação, 403 sessão de outro usuário, 404 sessão/exercício, 400 sessão concluída."
+          }
+        },
+        {
           "name": "Remove session exercise",
           "request": {
             "method": "DELETE",

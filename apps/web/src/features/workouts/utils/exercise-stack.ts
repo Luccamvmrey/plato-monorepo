@@ -3,10 +3,20 @@ import type {
     ExerciseStatus,
     SessionSet,
     SessionSetPayload,
+    WarmupSet,
     Workout,
     WorkoutSession,
 } from "@/features/workouts/workout.types.ts";
 import { buildGroupMembership, findActiveExerciseIndex } from "@plato/shared";
+
+/** O JSON vem do banco sem tipo: só passa o que tem forma de série de aquecimento. */
+export const parseWarmupSets = (raw: unknown): WarmupSet[] =>
+    Array.isArray(raw)
+        ? raw.filter((item): item is WarmupSet =>
+            !!item && typeof item === "object"
+            && typeof (item as WarmupSet).reps === "number"
+            && ((item as WarmupSet).weight === null || typeof (item as WarmupSet).weight === "number"))
+        : [];
 
 /** O que a pilha precisa saber sobre uma linha antes de calcular status e ordem. */
 type StackSeed = Omit<EnrichedExerciseRecord, "logs" | "status" | "effectiveTargetSets" | "group"> & {
@@ -86,6 +96,7 @@ export const buildExerciseStack = ({
                 replacedByName:     null,
                 substitutedForName: null,
                 substitutedForId:   null,
+                warmupSets:         [],
             }))
         : [...snapshot]
             .sort((a, b) => a.orderIndex - b.orderIndex)
@@ -107,6 +118,7 @@ export const buildExerciseStack = ({
                     ? nameBySessionExerciseId.get(entry.substitutedForId) ?? null
                     : null,
                 substitutedForId:   entry.substitutedForId,
+                warmupSets:         parseWarmupSets(entry.warmupSets),
             }));
 
     // Reordenação efêmera da sessão (arrastar/trocar de posição), preservada.

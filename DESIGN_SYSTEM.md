@@ -23,9 +23,10 @@ Cores comunicam significado. Nunca use cor para "ficar bonito" — use para resp
 Em qualquer tela, no máximo 2 cores de destaque simultâneas. O fundo zinc escuro é
 o canvas — as cores de ação e status são os sinais.
 
-**Flat por padrão.**
-Sem gradientes decorativos, sem shadows excessivas, sem efeitos neon. Superfícies
-limpas com bordas sutis.
+**Flat por padrão, com chrome flutuante.**
+Sem gradientes decorativos nem efeitos neon. O conteúdo fica em superfícies (`.surface`)
+sem contorno no escuro. O que é navegação ou ação fixa flutua em vidro (`.glass-bar`),
+solto das bordas, com o conteúdo passando por baixo. Revisado em 11/12/2026.
 
 ---
 
@@ -115,24 +116,28 @@ O componente é `core/components/MuscleBadge.tsx`. Os nomes dos grupos vêm de
 
 ## 5. Espaçamento e Radius
 
-### Escala de radius (base `--radius: 0.75rem`)
+### Escala de radius (base `--radius: 0.875rem`, desde 11/12/2026)
 
 | Token Tailwind | Valor | Uso |
 |---|---|---|
-| `rounded-sm` | 8px | Badges, chips, tags |
-| `rounded-md` | 10px | Inputs, botões pequenos |
-| `rounded-lg` | 12px | Cards padrão, botões primários |
-| `rounded-xl` | 16px | Cards maiores |
-| `rounded-2xl` | 20px | Modais, bottom sheets |
-| `rounded-full` | 99px | Avatares, pills de filtro |
+| `rounded-sm` | 10px | Badges, chips, tags |
+| `rounded-md` | 12px | Inputs, botões pequenos |
+| `rounded-lg` | 14px | Botões primários |
+| `rounded-xl` | 18px | Blocos internos (fundo `bg-muted/40` dentro de card) |
+| `rounded-2xl` | 22px | Cards (`.surface`), bottom sheets, botões dentro de barra flutuante |
+| `rounded-4xl` | 30px | Barra flutuante (`FloatingActionBar`) |
+| `rounded-full` | 99px | NavBar, cápsula da sessão, chips de ação, avatares |
 
 Nunca use valores arbitrários como `rounded-[10px]`. Sempre da escala acima.
 
 ### Bordas
 
 ```css
-/* Card padrão */
-border border-border rounded-xl
+/* Card padrão: .surface (radius 2xl; contorno só no claro, onde card e fundo são brancos) */
+surface
+
+/* Card DENTRO de card ou de sheet: .surface sumiria (mesma cor). Use preenchimento */
+rounded-xl bg-muted/40
 
 /* Input em repouso */
 border border-border rounded-md
@@ -187,18 +192,30 @@ a primeira opção não parecer já selecionada.
 O botão principal da tela tem `h-[52px]`, como "Iniciar treino". Em formulários e rodapés
 de edição, `h-12`.
 
-### Footer fixo com CTA
+### NavBar e footer fixo com CTA — flutuantes
+
+A NavBar é uma pílula de vidro com três abas (Treinos, Histórico, Perfil). A aba
+"Sessão" não existe: com treino aberto aparece a cápsula `ActiveSessionPill` no meio,
+acima da pílula, que leva de volta à sessão. Durante a sessão a NavBar some (modo foco).
 
 ```tsx
-<div className="fixed bottom-0 inset-x-0 p-4 pb-6
-                bg-background/95 backdrop-blur-sm border-t border-border">
-  <Button className="w-full h-12 rounded-lg font-medium tracking-[-0.01em]">
+<FloatingActionBar aboveNav hidden={isKeyboardOpen}>
+  <Button className="w-full h-12 rounded-2xl font-medium tracking-[-0.01em]">
     Ação Principal
   </Button>
-</div>
+</FloatingActionBar>
 
+// `aboveNav` usa .bottom-navbar, que já soma a cápsula da sessão quando ela existe
+// (html[data-session-live]). Sem NavBar (sessão), omita `aboveNav`.
 // Container da tela deve ter pb-24 para não cortar conteúdo
 ```
+
+### Ações de um item
+
+Ação que só existe atrás de um ⋯ ninguém encontra. Ações de um card ficam à vista numa
+linha de chips (`ExerciseActionBar`): `rounded-full h-9`, ícone + rótulo curto, aceso
+(`bg-foreground/10`) quando é um liga/desliga ligado. O ⋯ fica só para o raro e perigoso
+(cancelar treino).
 
 ### Filtros de grupo muscular (quando selecionados)
 
@@ -432,6 +449,9 @@ const staggerItem = {
 | Ícone com fundo colorido único | `bg-blue-500 rounded-full` | `bg-muted rounded-lg` ou sem fundo |
 | Borda esquerda colorida em cards | `border-l-4 border-primary` | `border border-border` |
 | Header de tela filha em card | Card wrapper separado | Top bar compacta sem fundo próprio |
+| Faixa fixa de ponta a ponta | `fixed bottom-0 inset-x-0 border-t` | `FloatingActionBar` |
+| Card com fundo E borda no escuro | `bg-card border border-border` | `.surface` |
+| Ações do card no ⋯ | `DropdownMenu` com Trocar/Nota | Chips à vista (`ExerciseActionBar`) |
 | `font-bold` | Peso 700 | `font-semibold` em títulos e números (§4) |
 | Radius arbitrário | `rounded-[10px]` hardcoded | Sempre da escala de tokens |
 | Arco-íris em gráfico | Uma cor por grupo muscular | Uma cor por gráfico, `primary` |
@@ -463,7 +483,8 @@ const staggerItem = {
 
 **Componentes**
 - [ ] Header de tela filha é top bar compacta — sem card wrapper
-- [ ] Footer com CTA usa `fixed bottom-0` + `backdrop-blur-sm`
+- [ ] Footer com CTA usa `FloatingActionBar`
+- [ ] Cards usam `.surface`; card dentro de card ou sheet usa `bg-muted/40`
 - [ ] Container da tela tem `pb-24` quando há footer fixo
 - [ ] Filtros usam `<Select>` shadcn — sem `<select>` nativo
 - [ ] Pluralização correta em português

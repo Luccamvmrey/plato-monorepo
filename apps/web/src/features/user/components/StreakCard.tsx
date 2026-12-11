@@ -9,7 +9,7 @@ const StreakCard = ({ streak }: Props) => {
     const restRemaining = 2 - streak.restDaysUsedThisWeek;
 
     return (
-        <div className="mx-4 mb-4 bg-card border rounded-xl p-4">
+        <div className="mx-4 mb-4 surface p-4">
             <p className="text-[13px] text-muted-foreground mb-2">
                 Sequência
             </p>

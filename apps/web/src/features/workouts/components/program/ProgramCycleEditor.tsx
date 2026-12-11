@@ -39,7 +39,7 @@ const ProgramCycleEditor = ({
             ) : (
                 <ol className="flex flex-col gap-2">
                     {selectedWorkouts.map((workout, index) => (
-                        <li key={workout.id} className="flex items-center gap-2 p-3 rounded-xl border border-border bg-card">
+                        <li key={workout.id} className="flex items-center gap-2 p-3 surface">
                             <span className="size-7 rounded-md bg-muted text-muted-foreground flex items-center justify-center text-[13px] font-medium tabular-nums shrink-0">
                                 {index + 1}
                             </span>

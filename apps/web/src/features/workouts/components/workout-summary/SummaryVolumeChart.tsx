@@ -18,7 +18,7 @@ const SummaryVolumeChart = ({ volumeByGroup }: Props) => {
     if (groups.length < 2) return null;
 
     return (
-        <motion.section variants={staggerItem} className="bg-card border border-border rounded-xl p-4 flex flex-col gap-3">
+        <motion.section variants={staggerItem} className="surface p-4 flex flex-col gap-3">
             <h2 className="text-[15px] font-medium tracking-[-0.02em]">Volume por grupo</h2>
             {groups.map(({ group, volume, percentage }) => (
                 <div key={group} className="flex flex-col gap-1.5">

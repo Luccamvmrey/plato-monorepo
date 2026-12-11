@@ -1,4 +1,5 @@
 import { motion, type Variants } from "framer-motion";
+import { FloatingActionBar } from "@/core/components/FloatingActionBar.tsx";
 import { CheckCircle2, Share } from "lucide-react";
 import { Button } from "@/components/ui/button.tsx";
 import { WorkoutSummarySkeleton } from "../components/workout-summary/WorkoutSummarySkeleton";
@@ -86,23 +87,23 @@ const WorkoutSummaryPage = () => {
                 `bottom-[92px]` cru: a NavBar mede 92px + safe-area-inset, então o
                 valor fixo deixava o botão parcialmente sob a barra em aparelho
                 com notch. */}
-            <div className="fixed bottom-navbar inset-x-0 z-50 p-4 bg-background/95 backdrop-blur-sm border-t border-border flex gap-2">
+            <FloatingActionBar aboveNav className="flex gap-2">
                 <Button
                     variant="outline"
                     onClick={share.handleShare}
                     disabled={!share.isReady}
-                    className="h-12 rounded-lg font-medium text-[15px] tracking-[-0.01em] px-4"
+                    className="h-12 rounded-2xl font-medium text-[15px] tracking-[-0.01em] px-4"
                 >
                     <Share className="size-4" aria-hidden />
                     Compartilhar
                 </Button>
                 <Button
                     onClick={handleFinish}
-                    className="flex-1 h-12 rounded-lg font-medium text-[15px] tracking-[-0.01em] bg-primary text-primary-foreground"
+                    className="flex-1 h-12 rounded-2xl font-medium text-[15px] tracking-[-0.01em] bg-primary text-primary-foreground"
                 >
                     Concluir
                 </Button>
-            </div>
+            </FloatingActionBar>
         </motion.div>
     );
 };

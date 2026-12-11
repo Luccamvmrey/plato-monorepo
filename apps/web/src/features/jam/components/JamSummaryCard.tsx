@@ -5,7 +5,7 @@ import { JamAvatar } from "./JamAvatar.tsx";
 
 /** No resumo da sessão: como foi o treino de cada um na jam. */
 export const JamSummaryCard = ({ summary }: { summary: JamSummary }) => (
-    <section aria-labelledby="jam-summary-title" className="p-4 rounded-xl bg-card border border-border flex flex-col gap-2">
+    <section aria-labelledby="jam-summary-title" className="p-4 surface flex flex-col gap-2">
         <h2 id="jam-summary-title" className="flex items-center gap-2 text-[15px] font-semibold tracking-[-0.01em]">
             <Users className="size-4 shrink-0 text-muted-foreground" aria-hidden />
             <span className="min-w-0">{summary.title}</span>

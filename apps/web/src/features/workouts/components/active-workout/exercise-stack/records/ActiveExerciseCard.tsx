@@ -1,5 +1,5 @@
 import { motion } from "framer-motion";
-import { MoreHorizontal, Loader2 } from "lucide-react";
+import { ArrowLeftRight, Dumbbell, Loader2, NotebookPen, SkipForward, ThermometerSun } from "lucide-react";
 import { cn } from "@/lib/utils.ts";
 import { useActiveExerciseCardLogic } from "@/features/workouts/hooks/useActiveExerciseCardLogic.ts";
 import { useActiveSetInput } from "@/features/workouts/hooks/useActiveSetInput.ts";
@@ -8,15 +8,14 @@ import { CompletedSetRow } from "./CompletedSetRow";
 import { RpeSelector } from "../../components/RpeSelector";
 import { ProgressionChip } from "../../components/ProgressionChip";
 import SessionGroupBadge from "../../components/SessionGroupBadge";
-import SkipExerciseButton from "./SkipExerciseButton";
 import ExerciseNotes from "./ExerciseNotes";
+import ExerciseActionBar, { type ExerciseAction } from "./ExerciseActionBar";
+import EditSetSheet from "./EditSetSheet";
+import WarmupSheet from "./WarmupSheet";
+import WarmupSummary from "./WarmupSummary";
 import { Textarea } from "@/components/ui/textarea";
-import {
-    DropdownMenu,
-    DropdownMenuContent,
-    DropdownMenuItem,
-    DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
+import { useEditPendingSet } from "@/features/workouts/hooks/useEditPendingSet.ts";
+import { useWarmupEditor } from "@/features/workouts/hooks/useWarmupEditor.ts";
 import AlternativesSheet from "@/features/workouts/components/workout-editor/AlternativesSheet.tsx";
 import type { EnrichedExerciseRecord, ExerciseHistoryMap, SessionSet } from "@/features/workouts/workout.types.ts";
 import { formatWeightPtBr, type ProgressionAdvice } from "@plato/shared";
@@ -53,6 +52,8 @@ const ActiveExerciseCard = ({ record, sessionId, history }: ActiveExerciseCardPr
         handleSkip,
         isChangingPlan,
     } = useActiveExerciseCardLogic(record, sessionId, history);
+    const editSet = useEditPendingSet();
+    const warmup = useWarmupEditor(record, sessionId, seed.weight);
 
     const { state, refs, actions } = useActiveSetInput({
         exerciseId: record.exerciseId,
@@ -97,6 +98,16 @@ const ActiveExerciseCard = ({ record, sessionId, history }: ActiveExerciseCardPr
         && Number.isFinite(typedWeight)
         && deviationAgainst(advice, typedWeight) === "up";
 
+    // Pular só antes da primeira série — o servidor recusa com série registrada.
+    // Trocar, pular e aquecer só com snapshot: sessão legada não tem SessionExercise.
+    const exerciseActions: ExerciseAction[] = [
+        ...(warmup.canWarmup ? [{ key: "warmup", label: "Aquecimento", icon: ThermometerSun, onClick: warmup.open, active: record.warmupSets.length > 0 }] : []),
+        { key: "note", label: "Nota", icon: NotebookPen, onClick: toggleNote, active: noteVisible },
+        { key: "bar", label: "Barra", icon: Dumbbell, onClick: toggleEquipmentWeight, active: showEquipmentWeight },
+        ...(canChangePlan ? [{ key: "swap", label: "Trocar", icon: ArrowLeftRight, onClick: openAlternatives, disabled: isChangingPlan }] : []),
+        ...(canChangePlan && record.logs.length === 0 ? [{ key: "skip", label: "Pular", icon: SkipForward, onClick: handleSkip, disabled: isChangingPlan }] : []),
+    ];
+
     const loadLabel = LOAD_TYPE_LABEL[record.exercise.loadType] ?? "Carga";
     const loadHint = LOAD_TYPE_HINT[record.exercise.loadType];
 
@@ -105,10 +116,16 @@ const ActiveExerciseCard = ({ record, sessionId, history }: ActiveExerciseCardPr
             {/* As séries feitas viram uma lista só, fora do card ativo: dentro dele
                 aumentariam o [data-keyboard-anchor], e com o teclado aberto o botão
                 de confirmar sairia da tela. */}
-            {record.logs.length > 0 && (
-                <div className="rounded-xl bg-card border border-border divide-y divide-border">
+            {(record.logs.length > 0 || record.warmupSets.length > 0) && (
+                <div className="rounded-2xl bg-card divide-y divide-border overflow-hidden">
+                    <WarmupSummary sets={record.warmupSets} onClick={warmup.canWarmup ? warmup.open : undefined} />
                     {record.logs.map((log, index) => (
-                        <CompletedSetRow key={log.id} log={log} deviation={logDeviation(log, index)} />
+                        <CompletedSetRow
+                            key={log.id}
+                            log={log}
+                            deviation={logDeviation(log, index)}
+                            onEdit={editSet.isEditable(log) ? () => editSet.open(log) : undefined}
+                        />
                     ))}
                 </div>
             )}
@@ -120,7 +137,7 @@ const ActiveExerciseCard = ({ record, sessionId, history }: ActiveExerciseCardPr
             <motion.div
                 layout
                 data-keyboard-anchor
-                className="border-2 border-primary/40 rounded-xl bg-card p-4 flex flex-col gap-3"
+                className="border-2 border-primary/40 rounded-2xl bg-card p-4 flex flex-col gap-3"
             >
                 {/* Header */}
                 <div className="flex items-start justify-between gap-2">
@@ -135,32 +152,6 @@ const ActiveExerciseCard = ({ record, sessionId, history }: ActiveExerciseCardPr
                         </div>
                     </div>
 
-                    <DropdownMenu>
-                        <DropdownMenuTrigger asChild>
-                            <button
-                                aria-label="Mais opções"
-                                className="relative tap-target text-muted-foreground p-1 hover:text-foreground transition-colors flex-shrink-0"
-                            >
-                                <MoreHorizontal className="size-5" />
-                            </button>
-                        </DropdownMenuTrigger>
-                        <DropdownMenuContent align="end">
-                            <DropdownMenuItem onSelect={toggleEquipmentWeight}>
-                                {showEquipmentWeight ? "Remover Barra" : "Adicionar Barra"}
-                            </DropdownMenuItem>
-                            <DropdownMenuItem onSelect={toggleNote}>
-                                {noteVisible ? "Ocultar nota" : "Adicionar nota"}
-                            </DropdownMenuItem>
-                            {/* Só com snapshot: sessão legada não tem SessionExercise
-                                para referenciar no servidor. Pular saiu daqui para
-                                baixo do card: no menu, só achava quem já sabia. */}
-                            {canChangePlan && (
-                                <DropdownMenuItem onSelect={openAlternatives} disabled={isChangingPlan}>
-                                    Trocar exercício
-                                </DropdownMenuItem>
-                            )}
-                        </DropdownMenuContent>
-                    </DropdownMenu>
                 </div>
 
                 {/* Progresso + razão. A razão precisa da largura inteira: dividindo a
@@ -321,13 +312,7 @@ const ActiveExerciseCard = ({ record, sessionId, history }: ActiveExerciseCardPr
                 </motion.button>
             </motion.div>
 
-            {/* Fora do card de propósito: dentro ele aumentaria o
-                [data-keyboard-anchor] e empurraria o Confirmar para fora da tela
-                com o teclado aberto. Pular só antes da primeira série — o servidor
-                recusa com série registrada. */}
-            {canChangePlan && record.logs.length === 0 && (
-                <SkipExerciseButton onSkip={handleSkip} disabled={isChangingPlan} />
-            )}
+            <ExerciseActionBar actions={exerciseActions} />
 
             {/* Mesma sheet do editor de treino: aqui a escolha vira uma chamada de
                 API, lá vira troca no rascunho. */}
@@ -336,6 +321,14 @@ const ActiveExerciseCard = ({ record, sessionId, history }: ActiveExerciseCardPr
                 onClose={closeAlternatives}
                 onSelect={handleSubstitute}
                 isPending={isChangingPlan}
+            />
+            <WarmupSheet exerciseName={record.exercise.name} editor={warmup} />
+            <EditSetSheet
+                exerciseName={record.exercise.name}
+                log={editSet.editing}
+                onClose={editSet.close}
+                onSave={editSet.save}
+                onRemove={editSet.remove}
             />
         </motion.div>
     );

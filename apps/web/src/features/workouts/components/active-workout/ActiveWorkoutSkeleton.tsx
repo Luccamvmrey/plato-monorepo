@@ -13,7 +13,7 @@ export const ActiveWorkoutSkeleton = () => (
 
         <Skeleton className="h-2 w-full rounded-full" />
 
-        <div className="bg-card border border-border rounded-xl p-4 flex flex-col gap-4 mt-1">
+        <div className="surface p-4 flex flex-col gap-4 mt-1">
             <div className="flex items-center justify-between gap-3">
                 <Skeleton className="h-5 w-1/2" />
                 <Skeleton className="size-7 rounded-md shrink-0" />
@@ -33,7 +33,7 @@ export const ActiveWorkoutSkeleton = () => (
             <Skeleton className="h-[52px] w-full rounded-lg" />
         </div>
 
-        <div className="bg-card border border-border rounded-xl p-4">
+        <div className="surface p-4">
             <Skeleton className="h-5 w-2/5" />
         </div>
     </PageSkeleton>

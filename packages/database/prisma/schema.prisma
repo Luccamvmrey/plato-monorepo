@@ -540,6 +540,10 @@ model SessionExercise {
   substitutedForId Int?
   /// Prescrito e deliberadamente não executado. Distinto de "sem séries".
   skipped          Boolean               @default(false)
+  /// Séries de aquecimento: `[{ weight: number | null, reps: number }]`. Ficam aqui, e não
+  /// em SessionSet, de propósito: aquecimento não é trabalho, e como série ele entraria em
+  /// volume, PR, progressão, adesão e em toda análise do coach que conta séries. Null = nenhuma.
+  warmupSets       Json?
 
   workoutSession WorkoutSession    @relation(fields: [workoutSessionId], references: [id], onDelete: Cascade)
   /// Restrict, não Cascade: apagar um exercício do catálogo não pode desmanchar o

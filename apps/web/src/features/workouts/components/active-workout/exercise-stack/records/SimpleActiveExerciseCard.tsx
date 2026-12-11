@@ -1,20 +1,17 @@
 import { motion } from "framer-motion";
-import { MoreHorizontal } from "lucide-react";
+import { ArrowLeftRight, SkipForward, ThermometerSun } from "lucide-react";
 import { MuscleBadge } from "@/core/components/MuscleBadge";
-import {
-    DropdownMenu,
-    DropdownMenuContent,
-    DropdownMenuItem,
-    DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
 import AlternativesSheet from "@/features/workouts/components/workout-editor/AlternativesSheet.tsx";
 import { useSimpleExerciseCardLogic } from "@/features/workouts/hooks/useSimpleExerciseCardLogic.ts";
 import type { EnrichedExerciseRecord, ExerciseHistoryMap } from "@/features/workouts/workout.types.ts";
 import SessionGroupBadge from "../../components/SessionGroupBadge";
 import ExerciseWeightField from "./ExerciseWeightField";
 import SetTiles from "./SetTiles";
-import SkipExerciseButton from "./SkipExerciseButton";
 import ExerciseNotes from "./ExerciseNotes";
+import ExerciseActionBar, { type ExerciseAction } from "./ExerciseActionBar";
+import WarmupSheet from "./WarmupSheet";
+import WarmupSummary from "./WarmupSummary";
+import { useWarmupEditor } from "@/features/workouts/hooks/useWarmupEditor.ts";
 
 type SimpleActiveExerciseCardProps = {
     record: EnrichedExerciseRecord;
@@ -38,12 +35,20 @@ const SimpleActiveExerciseCard = ({ record, sessionId, lastWeight, history }: Si
         handleSkip,
         isChangingPlan,
     } = useSimpleExerciseCardLogic(record, sessionId, lastWeight);
+    const warmup = useWarmupEditor(record, sessionId, lastWeight ?? null);
+
+    const exerciseActions: ExerciseAction[] = [
+        ...(warmup.canWarmup ? [{ key: "warmup", label: "Aquecimento", icon: ThermometerSun, onClick: warmup.open, active: record.warmupSets.length > 0 }] : []),
+        ...(canChangePlan ? [{ key: "swap", label: "Trocar", icon: ArrowLeftRight, onClick: openAlternatives, disabled: isChangingPlan }] : []),
+        ...(canChangePlan && record.logs.length === 0 ? [{ key: "skip", label: "Pular", icon: SkipForward, onClick: handleSkip, disabled: isChangingPlan }] : []),
+    ];
 
     return (
+        <div className="flex flex-col gap-2">
         <motion.div
             layout
             data-keyboard-anchor
-            className="border-2 border-primary/40 rounded-xl bg-card p-4 flex flex-col gap-4"
+            className="border-2 border-primary/40 rounded-2xl bg-card p-4 flex flex-col gap-4"
         >
             <div className="flex items-start justify-between gap-2">
                 <div className="flex flex-col gap-2 min-w-0">
@@ -56,24 +61,9 @@ const SimpleActiveExerciseCard = ({ record, sessionId, lastWeight, history }: Si
                     </div>
                 </div>
 
-                {canChangePlan && (
-                    <DropdownMenu>
-                        <DropdownMenuTrigger asChild>
-                            <button
-                                aria-label="Mais opções"
-                                className="relative tap-target text-muted-foreground p-1 hover:text-foreground transition-colors flex-shrink-0"
-                            >
-                                <MoreHorizontal className="size-5" />
-                            </button>
-                        </DropdownMenuTrigger>
-                        <DropdownMenuContent align="end">
-                            <DropdownMenuItem onSelect={openAlternatives} disabled={isChangingPlan}>
-                                Trocar exercício
-                            </DropdownMenuItem>
-                        </DropdownMenuContent>
-                    </DropdownMenu>
-                )}
             </div>
+
+            <WarmupSummary sets={record.warmupSets} onClick={warmup.canWarmup ? warmup.open : undefined} />
 
             <ExerciseNotes
                 sessionId={sessionId}
@@ -102,11 +92,6 @@ const SimpleActiveExerciseCard = ({ record, sessionId, lastWeight, history }: Si
                 />
             )}
 
-            {/* Mesmo pular do modo completo, à vista em vez de no menu. */}
-            {canChangePlan && record.logs.length === 0 && (
-                <SkipExerciseButton onSkip={handleSkip} disabled={isChangingPlan} />
-            )}
-
             <AlternativesSheet
                 target={alternativesOpen ? record.exercise : null}
                 onClose={closeAlternatives}
@@ -114,6 +99,10 @@ const SimpleActiveExerciseCard = ({ record, sessionId, lastWeight, history }: Si
                 isPending={isChangingPlan}
             />
         </motion.div>
+
+        <ExerciseActionBar actions={exerciseActions} />
+        <WarmupSheet exerciseName={record.exercise.name} editor={warmup} />
+        </div>
     );
 };
 

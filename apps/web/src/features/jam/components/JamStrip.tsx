@@ -42,7 +42,7 @@ export const JamStrip = ({ others, activeExerciseId, onOpen }: {
         type="button"
         onClick={onOpen}
         aria-label="Abrir a jam"
-        className="flex items-center gap-2 w-full rounded-xl bg-card border border-border pl-3 pr-2 py-2 text-left"
+        className="flex items-center gap-2 w-full surface pl-3 pr-2 py-2 text-left"
     >
         {others.length === 0 ? (
             <span className="flex-1 min-w-0 flex items-center gap-2.5">

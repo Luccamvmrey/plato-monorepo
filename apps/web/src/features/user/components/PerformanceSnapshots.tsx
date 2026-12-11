@@ -14,7 +14,7 @@ export const PerformanceSnapshots = ({ peakStrength, volumeLeaders }: Performanc
     const muscles = Array.from(new Set([...Object.keys(peakStrength), ...Object.keys(volumeLeaders)]));
 
     return (
-        <section className="mx-4 mb-4 bg-card border border-border rounded-xl">
+        <section className="mx-4 mb-4 surface">
             <h2 className="px-4 pt-4 pb-2 text-[15px] font-medium tracking-[-0.02em]">Melhores por grupo</h2>
 
             {muscles.length === 0 ? (

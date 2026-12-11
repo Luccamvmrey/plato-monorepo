@@ -84,7 +84,7 @@ const ExerciseAnalyticsPage = ({ params }: { params: { id: string } }) => {
             <div className="flex flex-col gap-3 mb-[100px]">
                 <TopBar onBack={goBack} />
                 <div className="flex flex-col items-center justify-center py-12 px-6 text-center
-                                bg-card border border-border rounded-xl gap-3">
+                                surface gap-3">
                     <TrendingUp className="size-8 text-muted-foreground" />
                     <p className="text-[14px] text-muted-foreground">
                         Este exercício ainda não foi feito em nenhuma sessão concluída.
@@ -125,7 +125,7 @@ const ExerciseAnalyticsPage = ({ params }: { params: { id: string } }) => {
             </motion.div>
 
             {/* A pergunta da tela: "estou ficando mais forte?" */}
-            <motion.section variants={staggerItem} className="bg-card border border-border rounded-xl p-4 flex flex-col gap-4 mt-1">
+            <motion.section variants={staggerItem} className="surface p-4 flex flex-col gap-4 mt-1">
                 {currentStrength !== null ? (
                     <div>
                         <p className="text-[13px] text-muted-foreground">Força estimada (e1RM)</p>
@@ -185,7 +185,7 @@ const ExerciseAnalyticsPage = ({ params }: { params: { id: string } }) => {
                 <motion.section
                     variants={staggerItem}
                     aria-label="Recordes pessoais"
-                    className="bg-card border border-border rounded-xl p-4 grid grid-cols-2 gap-4"
+                    className="surface p-4 grid grid-cols-2 gap-4"
                 >
                     {[
                         { label: "Carga máxima", value: maxLoad },

@@ -8,7 +8,7 @@ type ExercisePreviewItemProps = {
 
 /** Próximo da fila, nos dois modos: as séries como blocos em miniatura. */
 const ExercisePreviewItem = ({ record }: ExercisePreviewItemProps) => (
-    <div className="flex flex-col gap-1.5 px-4 py-3 rounded-xl bg-card border border-border">
+    <div className="flex flex-col gap-1.5 px-4 py-3 surface">
         <div className="flex items-center gap-3">
             <span className="flex-1 min-w-0 text-[14px] font-medium text-muted-foreground truncate">
                 {record.exercise.name}
