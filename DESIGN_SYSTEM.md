@@ -455,6 +455,7 @@ const staggerItem = {
 | Botão pressionado | `whileTap: { scale: 0.97 }` + `spring` |
 | Lista ou seções entram na tela | `stagger` + `staggerItem` |
 | Elemento colapsa / expande | `layout` prop + `ease` |
+| Acordeão (treino na lista, sessão no histórico) | `<Collapse open>`: altura 0 ↔ auto em 220 ms, opacidade em 160 ms; o conteúdo só existe aberto |
 | Modal ou sheet abre | `initial: { y: 20, opacity: 0 }` + `ease` |
 | Troca de exercício / tela filha | `initial: { opacity: 0, y: 8 }` + `ease` |
 | Confirmação que leva embora (salvar) | `<AnimatedCheck>` no botão + ~650 ms antes de navegar. Nunca 1,5 s parado: lê como travado |

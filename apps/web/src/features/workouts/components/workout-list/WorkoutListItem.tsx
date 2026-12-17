@@ -9,6 +9,7 @@ import { Spinner } from "@/components/ui/spinner.tsx";
 import { useWorkoutListItemLogic } from "@/features/workouts/hooks/useWorkoutListItemLogic.ts";
 import { InlineErrorBanner } from "@/core/components/InlineErrorBanner";
 import { cn } from "@/lib/utils.ts";
+import { Collapse } from "@/core/components/Collapse.tsx";
 import { TrackingModeChoiceSheet } from "./TrackingModeChoiceSheet";
 import ShareSheet from "@/features/sharing/components/ShareSheet.tsx";
 
@@ -70,7 +71,8 @@ const WorkoutListItem = ({ workout, isLastDone, cycleEntry, cycleTotal, isFeatur
 
     const startLabel = isResumingSession ? "Retomar" : "Iniciar";
 
-    const details = isOpen && (
+    const details = (
+        <Collapse open={isOpen}>
         <div className="flex flex-col gap-3 px-4 pb-3">
             <ul>
                 {exercises.map((item) => (
@@ -127,6 +129,7 @@ const WorkoutListItem = ({ workout, isLastDone, cycleEntry, cycleTotal, isFeatur
                 onClose={() => setIsSharing(false)}
             />
         </div>
+        </Collapse>
     );
 
     const extras = (
