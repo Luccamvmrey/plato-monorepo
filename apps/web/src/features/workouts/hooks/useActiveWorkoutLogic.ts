@@ -72,6 +72,13 @@ export const useActiveWorkoutLogic = () => {
         return !exerciseStack.some(ex => ex.status === "ACTIVE" || ex.status === "PENDING");
     }, [exerciseStack]);
 
+    // O que falta, para o diálogo de finalizar dizer "faltam 2 séries" em vez de um
+    // "exercícios pendentes" genérico. Pulado não conta: a pessoa já decidiu sobre ele.
+    const remainingSets = useMemo(() => exerciseStack
+        .filter(ex => (ex.status === "ACTIVE" || ex.status === "PENDING") && !ex.skipped)
+        .reduce((total, ex) => total + Math.max(0, ex.effectiveTargetSets - ex.logs.length), 0),
+    [exerciseStack]);
+
     const handleFinishClick = () => {
         if (isAllCompleted) {
             handleFinishConfirm();
@@ -117,6 +124,7 @@ export const useActiveWorkoutLogic = () => {
         cancelError,
         isCancelPending: deleteSessionMutation.isPending,
         isAllCompleted,
+        remainingSets,
         setExerciseOrder,
         addExtraSet,
         activeJam,

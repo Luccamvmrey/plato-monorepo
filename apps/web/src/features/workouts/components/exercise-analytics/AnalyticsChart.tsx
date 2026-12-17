@@ -42,7 +42,7 @@ const ChartEmpty = ({ current, label }: { current: number; label: string }) => {
     return (
         <div className="flex items-center justify-between gap-3 py-1">
             <p className="text-[13px] text-muted-foreground">
-                {label} em {remaining} {remaining === 1 ? "sessão" : "sessões"}
+                {label} aparece depois de mais {remaining} {remaining === 1 ? "sessão" : "sessões"}
             </p>
             <div className="flex gap-1.5 shrink-0" aria-hidden="true">
                 {Array.from({ length: total }).map((_, i) => (

@@ -93,7 +93,7 @@ const SheetExerciseList = ({ exercises, selectedExercises, onExerciseClick }: Sh
         <div className="flex flex-col gap-6">
             {groupedExercises.map(({ group, exercises: groupExercises }) => (
                 <div key={group} className="flex flex-col gap-2">
-                    <h3 className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground/60 ml-1">
+                    <h3 className="text-[11px] font-semibold uppercase tracking-widest text-muted-foreground ml-1">
                         {muscleGroupTranslation[group]}
                     </h3>
 

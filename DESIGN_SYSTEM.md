@@ -213,9 +213,13 @@ acima da pílula, que leva de volta à sessão. Durante a sessão a NavBar some 
 ### Ações de um item
 
 Ação que só existe atrás de um ⋯ ninguém encontra. Na sessão, as ações do exercício são
-uma linha de ícones redondos (`ExerciseActionBar`, `size-10`) no pé do card ativo, com o
-rótulo no `aria-label`/`title`, acesos (`bg-primary/15 text-primary`) quando um liga/desliga
-está ligado. O ⋯ fica só para o raro e perigoso (cancelar treino).
+uma linha de ícones redondos (`ExerciseActionBar`, `size-10`) no pé do card ativo, cada um
+com o nome em 11px embaixo (verbo curto: Aquecer, Nota, Barra, Trocar, Pular), acesos
+(`bg-primary/15 text-primary`) quando um liga/desliga está ligado. Ícone sozinho não
+basta: na auditoria de 17/12/2026 ninguém de primeira viagem sabia que o termômetro era o
+aquecimento. "Pular" (o exercício) só existe antes da primeira
+série; depois dela, o mesmo lugar vira "Pular série", que tira uma série do alvo desta sessão
+(não do plano). O "+ Série extra" do card concluído desfaz. O ⋯ fica só para o raro e perigoso (cancelar treino).
 
 ### Tela de exercício (modo foco, 11/12/2026)
 
@@ -274,6 +278,22 @@ O filtro selecionado usa a cor do próprio grupo, não `primary`:
 ```
 
 ---
+
+### Texto da interface (17/12/2026)
+
+- **Série**, nunca "set" (Confirmar série 2, Corrigir série 1, 4 séries). "Bi-set" fica,
+  é o nome do método. **Recordes**, nunca "PRs".
+- **Caixa de frase** em títulos e botões: "Finalizar treino", "Salvar treino", "Novo
+  exercício". Só nome próprio e início de frase levam maiúscula.
+- Botão de diálogo diz o que acontece ("Finalizar agora", "Continuar treino"), nunca
+  "Sim"/"Não".
+- Unidades vêm de `core/constants/units.ts`.
+
+### Aparência e largura
+
+- Tema padrão segue o sistema; o Perfil oferece Automático / Claro / Escuro.
+- O conteúdo do `Layout` tem `max-w-[560px]` centralizado: em tablet e desktop o app é
+  uma coluna de celular, alinhada com as barras flutuantes.
 
 ## 7. Gráficos (Recharts)
 

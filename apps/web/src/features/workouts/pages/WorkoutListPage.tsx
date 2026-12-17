@@ -2,7 +2,7 @@ import { motion, type Variants } from "framer-motion";
 import { useState } from "react";
 import { useWorkouts } from "@/features/workouts/hooks/useWorkouts.ts";
 import { useActiveProgram } from "@/features/workouts/hooks/useActiveProgram.ts";
-import { useStreakData } from "@/features/user/hooks/useStreakData";
+import { useStreakData, isStreakWorthShowing } from "@/features/user/hooks/useStreakData";
 import ActiveProgramBanner from "@/features/workouts/components/program/ActiveProgramBanner.tsx";
 import { WorkoutListSkeleton } from "@/features/workouts/components/workout-list/WorkoutListSkeleton.tsx";
 import WorkoutListHeader from "@/features/workouts/components/workout-list/WorkoutListHeader.tsx";
@@ -43,7 +43,7 @@ const WorkoutListPage = () => {
                 <WorkoutListHeader />
             </motion.div>
 
-            {streakData && !showArchived && (
+            {streakData && isStreakWorthShowing(streakData) && !showArchived && (
                 <motion.div variants={staggerItem}>
                     <StreakWidget streak={streakData} />
                 </motion.div>

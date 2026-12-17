@@ -47,6 +47,7 @@ const ActiveWorkoutPage = () => {
         cancelError,
         isCancelPending,
         isAllCompleted,
+        remainingSets,
         navigate,
         setExerciseOrder,
         addExtraSet,
@@ -140,6 +141,7 @@ const ActiveWorkoutPage = () => {
                 isOpen={isConfirmOpen}
                 setOpen={setIsConfirmOpen}
                 onConfirm={handleFinishConfirm}
+                remainingSets={remainingSets}
             />
 
             <CancelWorkoutDialog

@@ -1,6 +1,6 @@
 import { MessageSquareText, NotebookPen } from "lucide-react";
 import { cn } from "@/lib/utils.ts";
-import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet.tsx";
+import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet.tsx";
 import { useExerciseNotes } from "@/features/workouts/hooks/useExerciseNotes.ts";
 import type { ExerciseHistoryMap } from "@/features/workouts/workout.types.ts";
 
@@ -54,6 +54,7 @@ const ExerciseNotes = ({ sessionId, exerciseId, exerciseName, observation, histo
                 >
                     <SheetHeader className="px-6 pt-6 pb-4 pr-12 shrink-0 border-b border-border/50">
                         <SheetTitle className="text-base">{exerciseName}</SheetTitle>
+                    <SheetDescription className="sr-only">Observações do plano, do coach e da última vez que você fez este exercício.</SheetDescription>
                     </SheetHeader>
 
                     <div className="flex-1 min-h-0 overflow-y-auto px-6 py-4 flex flex-col gap-5">

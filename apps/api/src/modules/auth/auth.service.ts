@@ -88,6 +88,18 @@ const requestPasswordReset = async (email: string) => {
     }).catch((err: Error) => console.error(`Password reset email failed: ${err.message}`));
 };
 
+/**
+ * Só confere se o link ainda vale, para a tela avisar ao abrir em vez de depois de a
+ * pessoa digitar a senha duas vezes. O token tem 256 bits: conferir não ajuda a adivinhar.
+ */
+const isResetTokenValid = async (token: string) => {
+    const resetToken = await prisma.passwordResetToken.findUnique({
+        where: { tokenHash: hashResetToken(token) },
+    });
+
+    return !!resetToken && resetToken.expiresAt >= new Date();
+};
+
 const resetPassword = async (token: string, password: string) => {
     const hashedPassword = await hashPassword(password);
     const tokenHash = hashResetToken(token);
@@ -117,4 +129,4 @@ const resetPassword = async (token: string, password: string) => {
     });
 };
 
-export { register, login, refresh, requestPasswordReset, resetPassword };
+export { register, login, refresh, requestPasswordReset, isResetTokenValid, resetPassword };

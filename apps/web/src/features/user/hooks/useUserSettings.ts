@@ -13,9 +13,6 @@ export const useUserSettings = () => {
     const [deleteError, setDeleteError] = useState<string | null>(null);
     const { isSuccess: exportSuccess, trigger: triggerExportSuccess } = useSuccessState();
 
-    const toggleTheme = () => {
-        setTheme(theme === "dark" ? "light" : "dark");
-    };
 
     const handleExportData = async () => {
         setIsExporting(true);
@@ -61,7 +58,7 @@ export const useUserSettings = () => {
 
     return {
         theme,
-        toggleTheme,
+        setTheme,
         handleExportData,
         handleDeleteAccount,
         handleLogout,

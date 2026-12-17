@@ -19,6 +19,10 @@ export const resetPasswordSchema = z.object({
     password: z.string().min(8, "Password must be at least 8 characters"),
 });
 
+export const checkResetTokenSchema = z.object({
+    token: z.string().min(1, "Token is required"),
+});
+
 export const loginSchema = z.object({
     email: z.string().email("Invalid email format"),
     password: z.string(),

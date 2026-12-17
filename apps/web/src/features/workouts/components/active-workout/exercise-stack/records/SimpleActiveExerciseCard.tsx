@@ -32,14 +32,19 @@ const SimpleActiveExerciseCard = ({ record, sessionId, lastWeight, history }: Si
         closeAlternatives,
         handleSubstitute,
         handleSkip,
+        canSkipSet,
+        handleSkipSet,
         isChangingPlan,
     } = useSimpleExerciseCardLogic(record, sessionId, lastWeight);
     const warmup = useWarmupEditor(record, sessionId, lastWeight ?? null);
 
     const exerciseActions: ExerciseAction[] = [
-        ...(warmup.canWarmup ? [{ key: "warmup", label: "Aquecimento", icon: ThermometerSun, onClick: warmup.open, active: record.warmupSets.length > 0 }] : []),
+        ...(warmup.canWarmup ? [{ key: "warmup", label: "Aquecer", icon: ThermometerSun, onClick: warmup.open, active: record.warmupSets.length > 0 }] : []),
         ...(canChangePlan ? [{ key: "swap", label: "Trocar", icon: ArrowLeftRight, onClick: openAlternatives, disabled: isChangingPlan }] : []),
         ...(canChangePlan && record.logs.length === 0 ? [{ key: "skip", label: "Pular", icon: SkipForward, onClick: handleSkip, disabled: isChangingPlan }] : []),
+        // Depois da primeira série, o lugar do "Pular" é de "Pular série": o exercício já
+        // começou, e o que sobra é decidir que hoje ficam menos séries.
+        ...(canSkipSet ? [{ key: "skip-set", label: "Pular série", icon: SkipForward, onClick: handleSkipSet }] : []),
     ];
 
     return (

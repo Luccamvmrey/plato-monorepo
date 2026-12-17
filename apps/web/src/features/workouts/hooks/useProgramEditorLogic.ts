@@ -79,6 +79,14 @@ export const useProgramEditorLogic = () => {
 
     const isPending = createProgramMutation.isPending || updateProgramMutation.isPending;
     const canSubmit = name.trim().length > 0 && selectedIds.length > 0 && !isPending;
+    // Botão desativado sem motivo à vista deixa a pessoa procurando o que falta.
+    const missingHint = name.trim().length === 0 && selectedIds.length === 0
+        ? "Dê um nome e adicione pelo menos um treino."
+        : name.trim().length === 0
+            ? "Falta dar um nome ao programa."
+            : selectedIds.length === 0
+                ? "Adicione pelo menos um treino."
+                : null;
 
     const handleSubmit = () => {
         if (!canSubmit) return;
@@ -118,6 +126,7 @@ export const useProgramEditorLogic = () => {
         handleSubmit,
         handleCancel: () => navigate(path.PROGRAMS),
         canSubmit,
+        missingHint,
         isPending,
         isLoading: (!isNew && programByIdQuery.isLoading) || userWorkoutsQuery.isLoading,
         submitError,

@@ -138,6 +138,8 @@ const ExerciseItem = ({ exercise, membership, canGroupWithNext }: ExerciseItemPr
                 <div
                     {...attributes}
                     {...listeners}
+                    // O dnd-kit dá role=button à alça; sem nome, o leitor de tela dizia só "botão".
+                    aria-label={`Reordenar ${exercise.exercise.name}`}
                     className="cursor-grab active:cursor-grabbing p-1 -ml-1 text-muted-foreground hover:text-foreground transition-colors touch-none relative tap-target"
                 >
                     <GripVertical data-icon="inline" className="size-5" />

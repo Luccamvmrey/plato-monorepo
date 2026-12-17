@@ -90,6 +90,21 @@ export const useActiveSetInput = ({
         /* eslint-enable react-hooks/set-state-in-effect */
     }, [pairKey, seed.weight, seed.equipmentWeight, seed.reps]);
 
+    // Corrigir uma série anterior muda a recomendação sem mudar o par: o texto passava
+    // a dizer "busque 11 reps" e o campo seguia com 12 até recarregar. Se a pessoa
+    // ainda não mexeu neste set, os campos acompanham a nova sugestão.
+    const lastSeedRef = useRef({ pairKey, reps: seed.reps, weight: seed.weight });
+    useEffect(() => {
+        const last = lastSeedRef.current;
+        lastSeedRef.current = { pairKey, reps: seed.reps, weight: seed.weight };
+        if (last.pairKey !== pairKey || dirtyPairRef.current === pairKey) return;
+
+        /* eslint-disable react-hooks/set-state-in-effect */
+        if (last.reps !== seed.reps) setReps(seed.reps.toString());
+        if (last.weight !== seed.weight && seed.weight != null) setWeight(toInputValue(seed.weight));
+        /* eslint-enable react-hooks/set-state-in-effect */
+    }, [pairKey, seed.reps, seed.weight]);
+
     // Toda escrita vinda do usuário marca o par como sujo, para a semeadura tardia
     // saber que não tem mais nada a preencher ali.
     const markDirty = () => { dirtyPairRef.current = pairKey; };

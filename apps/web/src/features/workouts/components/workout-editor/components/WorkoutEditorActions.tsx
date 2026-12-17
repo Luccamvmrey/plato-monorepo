@@ -32,7 +32,7 @@ export const WorkoutEditorActions = ({ formId, isSaving, isSuccess }: WorkoutEdi
                 ) : (
                     <Save data-icon="inline-start" />
                 )}
-                {isSaving ? "Salvando..." : isSuccess ? "Salvo!" : "Salvar Treino"}
+                {isSaving ? "Salvando..." : isSuccess ? "Salvo!" : "Salvar treino"}
             </Button>
         </FloatingActionBar>
     );

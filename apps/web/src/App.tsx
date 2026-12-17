@@ -123,7 +123,8 @@ export function App() {
                     </Layout>
                 </Switch>
 
-                <Toaster position="top-center"/>
+                {/* Abaixo do título da tela: no topo, "Treino adicionado." cobria o "Treinos". */}
+                <Toaster position="top-center" mobileOffset={{ top: "calc(env(safe-area-inset-top) + 64px)" }} offset={{ top: "calc(env(safe-area-inset-top) + 64px)" }}/>
             </QueryClientProvider>
         </div>
     );

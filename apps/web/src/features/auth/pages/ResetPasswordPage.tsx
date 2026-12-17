@@ -1,4 +1,5 @@
 import type { FormEvent } from "react";
+import { Eye, EyeOff } from "lucide-react";
 import { Link } from "wouter";
 import { Button } from "@/components/ui/button.tsx";
 import { Field, FieldGroup, FieldLabel } from "@/components/ui/field.tsx";
@@ -12,7 +13,7 @@ import { useResetPasswordLogic } from "@/features/auth/hooks/useResetPasswordLog
 const FORM_ID = "reset-password-form";
 
 const ResetPasswordPage = () => {
-    const { submit, passwordError, hasToken, isLoading, wasReset, error } = useResetPasswordLogic();
+    const { submit, passwordError, hasToken, isCheckingToken, isExpired, showPassword, toggleShowPassword, isLoading, wasReset, error } = useResetPasswordLogic();
 
     const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
         e.preventDefault();
@@ -20,11 +21,13 @@ const ResetPasswordPage = () => {
         submit(formData.get("password") as string, formData.get("confirmation") as string);
     };
 
-    const showForm = hasToken && !wasReset;
+    const showForm = hasToken && !wasReset && !isExpired && !isCheckingToken;
 
     const description = wasReset
         ? "Senha alterada. Por segurança, encerramos as outras sessões da sua conta."
-        : hasToken
+        : isExpired
+            ? "Este link já foi usado ou expirou. Peça um novo: ele vale por 1 hora."
+            : hasToken
             ? "Escolha uma nova senha com pelo menos 8 caracteres."
             : "Este link está incompleto. Peça um novo para continuar.";
 
@@ -42,7 +45,7 @@ const ResetPasswordPage = () => {
                                     {isLoading ? "Salvando..." : "Salvar nova senha"}
                                 </Button>
                             )}
-                            {(!hasToken || error) && (
+                            {(!hasToken || isExpired || error) && (
                                 <Button variant="link" asChild className="w-full">
                                     <Link href={path.FORGOT_PASSWORD}>Pedir novo link</Link>
                                 </Button>
@@ -59,21 +62,34 @@ const ResetPasswordPage = () => {
                                 <FieldGroup>
                                     <Field>
                                         <FieldLabel htmlFor="password">Nova senha</FieldLabel>
+                                        <div className="relative">
                                         <Input
                                             id="password"
-                                            type="password"
+                                            type={showPassword ? "text" : "password"}
                                             name="password"
                                             autoComplete="new-password"
                                             enterKeyHint="next"
                                             aria-invalid={!!passwordError}
-                                            className="h-11 rounded-md"
+                                            className="h-11 rounded-md pr-11"
                                         />
+                                        {/* Com "as senhas não são iguais", ver o que foi digitado é o
+                                            único jeito de saber qual das duas está errada. */}
+                                        <button
+                                            type="button"
+                                            onClick={toggleShowPassword}
+                                            aria-label={showPassword ? "Ocultar senhas" : "Mostrar senhas"}
+                                            aria-pressed={showPassword}
+                                            className="absolute right-0 top-0 size-11 flex items-center justify-center text-muted-foreground"
+                                        >
+                                            {showPassword ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
+                                        </button>
+                                        </div>
                                     </Field>
                                     <Field>
                                         <FieldLabel htmlFor="confirmation">Confirme a nova senha</FieldLabel>
                                         <Input
                                             id="confirmation"
-                                            type="password"
+                                            type={showPassword ? "text" : "password"}
                                             name="confirmation"
                                             autoComplete="new-password"
                                             enterKeyHint="go"

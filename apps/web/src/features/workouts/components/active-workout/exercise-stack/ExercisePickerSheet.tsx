@@ -3,6 +3,7 @@ import { Plus } from "lucide-react";
 import {
     Sheet,
     SheetContent,
+    SheetDescription,
     SheetHeader,
     SheetTitle,
     SheetTrigger,
@@ -78,6 +79,7 @@ const ExercisePickerSheet = ({ title, triggerLabel, onSelect, isPending }: Exerc
                 {/* pr-12 abre espaço para o X de fechar, que é posicionado por cima. */}
                 <SheetHeader className="px-6 pt-6 pb-4 pr-12 shrink-0 gap-3 border-b border-border/50">
                     <SheetTitle className="text-base">{title}</SheetTitle>
+                    <SheetDescription className="sr-only">Busque pelo nome ou filtre por músculo e toque para escolher.</SheetDescription>
 
                     <Input
                         value={search}

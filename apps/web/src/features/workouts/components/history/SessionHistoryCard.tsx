@@ -61,7 +61,7 @@ export const SessionHistoryCard = ({ session, sessionPrMap, navigate }: SessionH
                     {prCount > 0 && (
                         <span className="badge-pr shrink-0">
                             <Trophy className="size-3" aria-hidden />
-                            {prCount} {prCount === 1 ? "PR" : "PRs"}
+                            {prCount} {prCount === 1 ? "recorde" : "recordes"}
                         </span>
                     )}
                     <ChevronDown className={cn(

@@ -36,13 +36,16 @@ export const ThemeProvider = ({
         root.classList.remove("light", "dark")
 
         if (theme === "system") {
-            const systemTheme = window.matchMedia("(prefers-color-scheme: dark)")
-                .matches
-                ? "dark"
-                : "light"
-
-            root.classList.add(systemTheme)
-            return
+            // Segue o sistema também depois de aberto: o iPhone troca para o escuro ao
+            // anoitecer com o app no meio de um treino.
+            const media = window.matchMedia("(prefers-color-scheme: dark)")
+            const apply = () => {
+                root.classList.remove("light", "dark")
+                root.classList.add(media.matches ? "dark" : "light")
+            }
+            apply()
+            media.addEventListener("change", apply)
+            return () => media.removeEventListener("change", apply)
         }
 
         root.classList.add(theme)

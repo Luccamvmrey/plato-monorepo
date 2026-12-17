@@ -39,7 +39,7 @@ export const ActiveWorkoutActions = ({
                 className
             )}
         >
-            {isFinishPending ? "Finalizando..." : overridePanel ? "Finalizar" : "Finalizar Treino"}
+            {isFinishPending ? "Finalizando..." : overridePanel ? "Finalizar" : "Finalizar treino"}
         </button>
     );
 

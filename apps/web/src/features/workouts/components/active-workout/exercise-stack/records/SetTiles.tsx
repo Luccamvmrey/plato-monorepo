@@ -34,12 +34,12 @@ const SetTiles = ({ total, done, repLabel, onDone, onUndo, compact }: SetTilesPr
             const canUndo = isDone && index === done - 1 && !!onUndo;
 
             const label = isNext
-                ? `Concluir set ${number} de ${total}`
+                ? `Concluir série ${number} de ${total}`
                 : canUndo
-                    ? `Desfazer set ${number}`
+                    ? `Desfazer série ${number}`
                     : isDone
-                        ? `Set ${number} feito`
-                        : `Set ${number}, ${repLabel}`;
+                        ? `Série ${number} feita`
+                        : `Série ${number}, ${repLabel}`;
 
             return (
                 <motion.button

@@ -36,6 +36,7 @@ const ProgramEditorPage = () => {
         handleSubmit,
         handleCancel,
         canSubmit,
+        missingHint,
         isPending,
         isLoading,
         submitError,
@@ -113,6 +114,10 @@ const ProgramEditorPage = () => {
             {/* Mesmo padrão da WorkoutEditorActions: barra fixa acima da NavBar, que
                 some com o teclado aberto — salvar nunca é a próxima ação enquanto se
                 digita o nome, e é justamente essa faixa que o teclado oclui. */}
+            {missingHint && (
+                <p className="text-[13px] text-muted-foreground text-center">{missingHint}</p>
+            )}
+
             <FloatingActionBar aboveNav hidden={isKeyboardOpen}>
                 <Button
                     className="w-full h-12 rounded-2xl font-medium tracking-[-0.01em] gap-2"

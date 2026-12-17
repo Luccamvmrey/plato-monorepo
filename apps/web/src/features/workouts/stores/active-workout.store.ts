@@ -39,6 +39,8 @@ interface ActiveWorkoutActions {
     resetFinalization: () => void;
     setExerciseNote: (exerciseId: number, note: string) => void;
     addExtraSet: (exerciseId: number) => void;
+    /** O inverso de addExtraSet: a série some do alvo desta sessão, não do plano. */
+    skipSet: (exerciseId: number) => void;
     setExerciseOrder: (order: number[]) => void;
     setExerciseWeight: (exerciseId: number, weight: number | null) => void;
     undoLastSet: (exerciseId: number) => void;
@@ -210,6 +212,19 @@ export const useActiveWorkoutStore = create<ActiveWorkoutState & ActiveWorkoutAc
                             exerciseExtraSets: {
                                 ...state.activeSession.exerciseExtraSets,
                                 [exerciseId]: (state.activeSession.exerciseExtraSets[exerciseId] ?? 0) + 1,
+                            },
+                          }
+                        : state.activeSession,
+                })),
+
+            skipSet: (exerciseId) =>
+                set((state) => ({
+                    activeSession: state.activeSession
+                        ? {
+                            ...state.activeSession,
+                            exerciseExtraSets: {
+                                ...state.activeSession.exerciseExtraSets,
+                                [exerciseId]: (state.activeSession.exerciseExtraSets[exerciseId] ?? 0) - 1,
                             },
                           }
                         : state.activeSession,

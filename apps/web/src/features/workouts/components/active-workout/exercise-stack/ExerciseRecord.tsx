@@ -47,6 +47,7 @@ const SortablePendingItem = ({
                 onClick={(e) => e.stopPropagation()}
                 {...listeners}
                 {...attributes}
+                aria-label={`Reordenar ${record.exercise.name}`}
             >
                 <GripVertical className="size-4" />
             </button>

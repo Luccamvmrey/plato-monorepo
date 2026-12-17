@@ -12,9 +12,11 @@ type SignupFormProps = {
     onSubmit: (e: FormEvent<HTMLFormElement>) => void;
     errors?: { name?: string; email?: string; password?: string; terms?: string };
     onBlur?: (field: 'name' | 'email' | 'password', value: string) => void;
+    draft?: { name: string; email: string };
+    onDraftChange?: (field: 'name' | 'email', value: string) => void;
 };
 
-const SignupForm = ({ formId, onSubmit, errors, onBlur }: SignupFormProps) => {
+const SignupForm = ({ formId, onSubmit, errors, onBlur, draft, onDraftChange }: SignupFormProps) => {
     const [showPassword, setShowPassword] = useState(false);
     const [password, setPassword] = useState("");
 
@@ -35,6 +37,8 @@ const SignupForm = ({ formId, onSubmit, errors, onBlur }: SignupFormProps) => {
                         aria-invalid={!!errors?.name}
                         aria-describedby={errors?.name ? "username-error" : undefined}
                         className={cn("h-11 rounded-md", errors?.name && "border-destructive")}
+                        defaultValue={draft?.name}
+                        onChange={(e) => onDraftChange?.('name', e.target.value)}
                         onBlur={(e) => onBlur?.('name', e.target.value)}
                     />
                     {errors?.name && (
@@ -57,6 +61,8 @@ const SignupForm = ({ formId, onSubmit, errors, onBlur }: SignupFormProps) => {
                         aria-invalid={!!errors?.email}
                         aria-describedby={errors?.email ? "email-error" : undefined}
                         className={cn("h-11 rounded-md", errors?.email && "border-destructive")}
+                        defaultValue={draft?.email}
+                        onChange={(e) => onDraftChange?.('email', e.target.value)}
                         onBlur={(e) => onBlur?.('email', e.target.value)}
                     />
                     {errors?.email && (

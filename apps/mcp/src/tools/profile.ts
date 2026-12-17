@@ -118,10 +118,13 @@ export function registerProfileTools(server: McpServer, requireAuth: () => numbe
             const userId = requireAuth();
             const tz = timezone ?? "UTC";
 
-            const sessions = await prisma.workoutSession.findMany({
-                where: { userId, completedAt: { not: null } },
-                select: { completedAt: true },
-            });
+            const [sessions, user] = await Promise.all([
+                prisma.workoutSession.findMany({
+                    where: { userId, completedAt: { not: null } },
+                    select: { completedAt: true },
+                }),
+                prisma.user.findUnique({ where: { id: userId }, select: { createdAt: true } }),
+            ]);
 
             const toDateStr = (date: Date) =>
                 new Intl.DateTimeFormat("en-CA", { timeZone: tz, year: "numeric", month: "2-digit", day: "2-digit" }).format(date);
@@ -150,9 +153,16 @@ export function registerProfileTools(server: McpServer, requireAuth: () => numbe
             const today = toDateStr(now);
             const weekMondayStr = getMondayOf(now);
 
+            // Mesma regra da API: dias antes do cadastro (ou do primeiro treino, se vier
+            // antes) não são descanso, senão quem começa no meio da semana fica com 0.
+            const firstDay = [...(user ? [toDateStr(user.createdAt)] : []), ...trainedDates].sort()[0] ?? today;
+            const isActiveDay = (d: string) => d >= firstDay;
+
             const weekDays = Array.from({ length: 7 }, (_, i) => {
                 const dateStr = addDays(weekMondayStr, i);
-                const status = trainedDates.has(dateStr) ? "trained" : dateStr < today ? "rest_used" : "future";
+                const status = trainedDates.has(dateStr)
+                    ? "trained"
+                    : !isActiveDay(dateStr) ? "before_start" : dateStr < today ? "rest_used" : "future";
                 // dayOfWeek começa na segunda (0 = segunda), não no domingo do JS: `weekday` deixa explícito.
                 return { date: dateStr, dayOfWeek: i, weekday: WEEKDAYS[i], status };
             });
@@ -169,7 +179,7 @@ export function registerProfileTools(server: McpServer, requireAuth: () => numbe
             while (true) {
                 const weekSundayStr = addDays(weekStartStr, 6);
                 const upperBoundStr = isFirstWeek ? today : weekSundayStr;
-                const days = getDaysBetween(weekStartStr, upperBoundStr);
+                const days = getDaysBetween(weekStartStr, upperBoundStr).filter(isActiveDay);
                 const trained = days.filter((d) => trainedDates.has(d));
                 let notTrained = days.filter((d) => !trainedDates.has(d));
 

@@ -2,6 +2,7 @@ import {
     Sheet,
     SheetClose,
     SheetContent,
+    SheetDescription,
     SheetFooter,
     SheetHeader,
     SheetTitle,
@@ -51,7 +52,7 @@ const NewExerciseSheet = () => {
             <SheetTrigger asChild>
                 <Button variant="outline" className="w-full h-14 border-dashed rounded-xl gap-2 font-medium">
                     <Plus data-icon="inline-start" />
-                    Novo Exercício
+                    Novo exercício
                 </Button>
             </SheetTrigger>
             <SheetContent
@@ -80,8 +81,9 @@ const NewExerciseSheet = () => {
                 <SheetHeader className="px-6 pt-6 pb-4 space-y-4 border-b border-border/50 shrink-0 bg-background z-10">
                     <div className="flex flex-col gap-1">
                         <SheetTitle className="text-xl font-medium tracking-tight text-left">
-                            Adicionar Exercícios
+                            Adicionar exercícios
                         </SheetTitle>
+                        <SheetDescription className="sr-only">Busque pelo nome ou filtre por músculo e selecione um ou mais exercícios.</SheetDescription>
                     </div>
                     
                     <div className="flex flex-col gap-4">

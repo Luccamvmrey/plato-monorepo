@@ -133,6 +133,8 @@ export const useJamJoinActions = (token: string) => {
         selected,
         setChoice,
         blockingWorkoutName: blockingSession?.workout?.name ?? null,
+        // Convite sem "Agora não" deixava a pessoa sem saída na tela.
+        decline: () => navigate(path.WORKOUTS),
         goToActiveWorkout: () => blockingSession && navigate(`${path.ACTIVE_WORKOUT}/${blockingSession.workoutId}`),
         isJoining: joinMutation.isPending,
         error,
