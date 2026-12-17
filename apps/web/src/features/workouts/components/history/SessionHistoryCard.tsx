@@ -1,3 +1,4 @@
+import { Collapse } from "@/core/components/Collapse.tsx";
 import { useState } from "react";
 import { ChevronDown, ChevronRight, Trophy } from "lucide-react";
 import type { WorkoutSession } from "@/features/workouts/workout.types";
@@ -80,7 +81,7 @@ export const SessionHistoryCard = ({ session, sessionPrMap, navigate }: SessionH
                 </p>
             </button>
 
-            {isOpen && (
+            <Collapse open={isOpen}>
                 <div className="px-4 pb-2 border-t border-border">
                     {exercises.map((ex, i) => (
                         <button
@@ -137,7 +138,7 @@ export const SessionHistoryCard = ({ session, sessionPrMap, navigate }: SessionH
                         </div>
                     )}
                 </div>
-            )}
+            </Collapse>
         </div>
     );
 };
