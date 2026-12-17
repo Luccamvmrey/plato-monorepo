@@ -1,5 +1,6 @@
 import { useEffect } from "react";
 import { motion, type Variants } from "framer-motion";
+import { useLatestSetReward } from "@/features/workouts/hooks/useSetRewards.ts";
 import { useActiveWorkoutLogic } from "@/features/workouts/hooks/useActiveWorkoutLogic.ts";
 import { ActiveWorkoutSkeleton } from "@/features/workouts/components/active-workout/ActiveWorkoutSkeleton.tsx";
 import { Button } from "@/components/ui/button.tsx";
@@ -47,6 +48,7 @@ const ActiveWorkoutPage = () => {
         cancelError,
         isCancelPending,
         isAllCompleted,
+        remainingSets,
         navigate,
         setExerciseOrder,
         addExtraSet,
@@ -54,6 +56,7 @@ const ActiveWorkoutPage = () => {
     } = useActiveWorkoutLogic();
 
     const isKeyboardOpen = useKeyboardOpen();
+    const latestReward = useLatestSetReward(exerciseStack, exerciseHistory);
 
     useEffect(() => {
         if (isLoading || !activeSession || id) return;
@@ -122,6 +125,7 @@ const ActiveWorkoutPage = () => {
                 isFinishPending={false}
                 isCancelPending={isCancelPending}
                 isAllCompleted={isAllCompleted}
+                latestReward={latestReward}
                 overridePanel={activeJam.isActive && activeJam.partnerTurn
                     ? <JamPartnerTurnPanel key={activeJam.partnerTurn.userId} turn={activeJam.partnerTurn} />
                     : undefined}
@@ -140,6 +144,7 @@ const ActiveWorkoutPage = () => {
                 isOpen={isConfirmOpen}
                 setOpen={setIsConfirmOpen}
                 onConfirm={handleFinishConfirm}
+                remainingSets={remainingSets}
             />
 
             <CancelWorkoutDialog

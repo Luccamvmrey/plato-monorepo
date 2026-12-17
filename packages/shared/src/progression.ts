@@ -295,7 +295,7 @@ export const advanceAdvice = (
         scope: "session" as const,
     };
     const weightLabel = formatWeightPtBr(set.actualWeight);
-    const done = `Set ${setNumber}: ${set.actualReps} reps a RPE ${set.rpe}`;
+    const done = `Série ${setNumber}: ${set.actualReps} reps a RPE ${set.rpe}`;
 
     // 1. Falhou e saiu caro: recua um incremento para salvar o resto do exercício.
     if (set.rpe >= 10 && set.actualReps < repRange.min && set.actualWeight > 0) {

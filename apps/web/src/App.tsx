@@ -1,4 +1,5 @@
 import { useCheckSession } from "@/core/hooks/useCheckSession.ts";
+import { useAppUpdate } from "@/core/hooks/useAppUpdate.ts";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { queryClient } from "@/core/api/queryClient.ts";
 import ForgotPasswordPage from "@/features/auth/pages/ForgotPasswordPage.tsx";
@@ -33,6 +34,7 @@ import JamQrPage from "@/features/jam/pages/JamQrPage.tsx";
 
 export function App() {
     useCheckSession();
+    useAppUpdate();
 
     return (
         <div className="min-h-dvh w-screen">
@@ -123,7 +125,8 @@ export function App() {
                     </Layout>
                 </Switch>
 
-                <Toaster position="top-center"/>
+                {/* Abaixo do título da tela: no topo, "Treino adicionado." cobria o "Treinos". */}
+                <Toaster position="top-center" mobileOffset={{ top: "calc(env(safe-area-inset-top) + 64px)" }} offset={{ top: "calc(env(safe-area-inset-top) + 64px)" }}/>
             </QueryClientProvider>
         </div>
     );

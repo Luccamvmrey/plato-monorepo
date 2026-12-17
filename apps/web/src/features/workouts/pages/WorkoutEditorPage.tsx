@@ -98,7 +98,7 @@ const WorkoutEditorPage = () => {
                 )}
 
                 {/* Salvar não bloqueia mais a tela: o próprio botão já vira
-                    "Salvando..." e depois "Salvo!", e fica disabled. O overlay
+                    "Salvando..." e depois "Salvo", e fica disabled. O overlay
                     cobria o editor inteiro durante o POST — era exatamente o
                     "covers the screen even while saving" do relatório. */}
                 <WorkoutEditorActions

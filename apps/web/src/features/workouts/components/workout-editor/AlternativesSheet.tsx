@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet.tsx";
+import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet.tsx";
 import { Button } from "@/components/ui/button.tsx";
 import { Spinner } from "@/components/ui/spinner.tsx";
 import { MuscleBadge } from "@/core/components/MuscleBadge";
@@ -42,6 +42,7 @@ const AlternativesSheet = ({ target, onClose, onSelect, isPending }: Alternative
                     <SheetTitle className="text-base">
                         Alternativas para {target?.name}
                     </SheetTitle>
+                        <SheetDescription className="sr-only">Exercícios que trabalham o mesmo músculo, para trocar este.</SheetDescription>
                     {target && (
                         <p className="text-xs text-muted-foreground">
                             {describeExercise(target) || "Sem classificação de movimento"}

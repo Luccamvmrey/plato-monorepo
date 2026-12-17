@@ -197,10 +197,13 @@ const deleteAccount = async (userId: number) => {
 }
 
 const getStreak = async (userId: number, timezone: string = 'UTC') => {
-    const sessions = await prisma.workoutSession.findMany({
-        where: { userId, completedAt: { not: null } },
-        select: { completedAt: true },
-    });
+    const [sessions, user] = await Promise.all([
+        prisma.workoutSession.findMany({
+            where: { userId, completedAt: { not: null } },
+            select: { completedAt: true },
+        }),
+        prisma.user.findUnique({ where: { id: userId }, select: { createdAt: true } }),
+    ]);
 
     const trainedDates = new Set<string>(
         sessions.map(s => toLocalDateStr(s.completedAt!, timezone))
@@ -210,13 +213,26 @@ const getStreak = async (userId: number, timezone: string = 'UTC') => {
     const today = toLocalDateStr(now, timezone);
     const weekMondayStr = mondayOfDateStr(today);
 
+    // Dias antes de a pessoa começar não são descanso: quem se cadastra numa quinta e
+    // treina no mesmo dia tinha seg–qua contados como folga, passava do limite de 2 e
+    // via "0 dias". O início é o cadastro ou o primeiro treino, o que vier antes
+    // (sessões importadas podem ser anteriores à conta).
+    const startCandidates = [
+        ...(user ? [toLocalDateStr(user.createdAt, timezone)] : []),
+        ...trainedDates,
+    ].sort();
+    const firstDay = startCandidates[0] ?? today;
+    const isActiveDay = (d: string) => d >= firstDay;
+
     const weekDays = Array.from({ length: 7 }, (_, i) => {
         const dateStr = addDaysToDateStr(weekMondayStr, i);
         const status = trainedDates.has(dateStr)
             ? 'trained'
-            : dateStr < today
-                ? 'rest_used'
-                : 'future';
+            : !isActiveDay(dateStr)
+                ? 'before_start'
+                : dateStr < today
+                    ? 'rest_used'
+                    : 'future';
         return { date: dateStr, dayOfWeek: i, status } as const;
     });
 
@@ -233,7 +249,7 @@ const getStreak = async (userId: number, timezone: string = 'UTC') => {
         const weekSundayStr = addDaysToDateStr(weekStartStr, 6);
         const upperBoundStr = isFirstWeek ? today : weekSundayStr;
 
-        const days = _getDaysBetweenStr(weekStartStr, upperBoundStr);
+        const days = _getDaysBetweenStr(weekStartStr, upperBoundStr).filter(isActiveDay);
         const trained = days.filter(d => trainedDates.has(d));
         let notTrained = days.filter(d => !trainedDates.has(d));
 

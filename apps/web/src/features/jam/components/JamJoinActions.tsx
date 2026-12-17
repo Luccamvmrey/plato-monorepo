@@ -48,6 +48,7 @@ export const JamJoinActions = ({ token, hostName }: { token: string; hostName: s
         setChoice,
         blockingWorkoutName,
         goToActiveWorkout,
+        decline,
         isJoining,
         error,
         handleJoin,
@@ -105,7 +106,7 @@ export const JamJoinActions = ({ token, hostName }: { token: string; hostName: s
                 </p>
             )}
 
-            <div aria-hidden className="h-24" />
+            <div aria-hidden className="h-32" />
 
             <div className="fixed inset-x-0 bottom-0 bg-background/95 backdrop-blur-sm border-t border-border px-4 pt-3 pb-[calc(env(safe-area-inset-bottom)+0.75rem)]">
                 <div className="mx-auto max-w-lg">
@@ -116,6 +117,9 @@ export const JamJoinActions = ({ token, hostName }: { token: string; hostName: s
                     >
                         {isJoining ? <Spinner data-icon="inline-start" /> : <Users data-icon="inline-start" />}
                         {isBetaEnabled ? "Entrar na jam" : "Ativar novidades e entrar"}
+                    </Button>
+                    <Button variant="ghost" onClick={decline} className="w-full h-11 mt-1 text-muted-foreground">
+                        Agora não
                     </Button>
                 </div>
             </div>

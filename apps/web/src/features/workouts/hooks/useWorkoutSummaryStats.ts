@@ -15,7 +15,10 @@ export type SummaryStats = {
         name: string;
         muscleGroup: MuscleGroup;
         sets: number;
-        reps: number;
+        /** Reps de cada série, na ordem. Antes era só a última, e "3 × 12" escondia 10/11/12. */
+        reps: number[];
+        /** Maior carga externa do exercício; null quando nenhuma série teve carga. */
+        topLoad: number | null;
         deviation?: ExerciseDeviation;
     }[];
     volumeByGroup: {
@@ -87,14 +90,15 @@ export const useWorkoutSummaryStats = (
             .map(([exId, exSets]) => {
                 const exerciseId = parseInt(exId);
                 const exercise = exSets.find(set => set.exercise)?.exercise;
-                const lastSet = exSets[exSets.length - 1];
+                const topLoad = Math.max(0, ...exSets.map(externalLoad));
 
                 return {
                     id: exerciseId,
                     name: exercise?.name || "Exercício",
                     muscleGroup: exercise!.targetMuscle,
                     sets: exSets.length,
-                    reps: lastSet.actualReps,
+                    reps: exSets.map(set => set.actualReps),
+                    topLoad: topLoad > 0 ? topLoad : null,
                     deviation: deviations.byExerciseId.get(exerciseId),
                 };
             })

@@ -1,6 +1,17 @@
 import { motion, type Variants } from "framer-motion";
 import DeviationBadge from "@/features/workouts/components/DeviationBadge";
 import type { SummaryStats } from "@/features/workouts/hooks/useWorkoutSummaryStats";
+import { formatWeightPtBr } from "@plato/shared";
+import { UNITS } from "@/core/constants/units";
+
+type ExerciseRow = SummaryStats["completedExercises"][number];
+
+// Mesmo formato do histórico do exercício: séries × maior carga, e as reps de cada
+// série embaixo. O "3 × 12" antigo usava as reps da última série como se fossem todas.
+const loadLine = ({ sets, topLoad }: ExerciseRow) =>
+    topLoad !== null
+        ? `${sets} × ${formatWeightPtBr(topLoad)} ${UNITS.WEIGHT}`
+        : `${sets} ${sets === 1 ? UNITS.SINGLE_SET : UNITS.SETS}`;
 
 const staggerItem: Variants = {
     hidden: { opacity: 0, y: 14 },
@@ -26,9 +37,12 @@ const SummaryExerciseList = ({ exercises, unexecuted = [] }: Props) => {
                             <span className="text-[14px] flex-1 min-w-0 truncate">{ex.name}</span>
                             {ex.deviation && <DeviationBadge kind={ex.deviation.kind} />}
                             <span className="text-[13px] text-muted-foreground tabular-nums shrink-0">
-                                {ex.sets} × {ex.reps}
+                                {loadLine(ex)}
                             </span>
                         </div>
+                        <p className="text-[12px] text-muted-foreground tabular-nums">
+                            {ex.reps.join(" · ")} {UNITS.REPS}s
+                        </p>
                         {/* Segunda linha: texto longo aqui não tira largura do nome. */}
                         {ex.deviation?.replacedName && (
                             <p className="text-[12px] text-muted-foreground">no lugar de {ex.deviation.replacedName}</p>

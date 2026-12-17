@@ -1,5 +1,6 @@
+import { AnimatedCheck } from "@/core/components/AnimatedCheck.tsx";
 import { useState } from "react";
-import { Settings, Sun, Moon, Download, LogOut, Trash2, Check } from "lucide-react";
+import { Settings, Download, LogOut, Trash2 } from "lucide-react";
 import { useUserSettings } from "../hooks/useUserSettings";
 import { TrackingModeSetting } from "./TrackingModeSetting";
 import { BetaProgramSetting } from "./BetaProgramSetting";
@@ -20,10 +21,16 @@ import { Input } from "@/components/ui/input";
 import { InlineErrorBanner } from "@/core/components/InlineErrorBanner";
 import { cn } from "@/lib/utils";
 
+const APPEARANCE_OPTIONS = [
+    { value: "system", label: "Automático" },
+    { value: "light", label: "Claro" },
+    { value: "dark", label: "Escuro" },
+] as const;
+
 export const GovernanceSettings = () => {
     const {
         theme,
-        toggleTheme,
+        setTheme,
         handleExportData,
         handleDeleteAccount,
         handleLogout,
@@ -62,24 +69,28 @@ export const GovernanceSettings = () => {
 
                 <AdminDashboardLink />
 
-                {/* Aparência */}
-                <button
-                    onClick={toggleTheme}
-                    className="flex items-center gap-3 w-full px-4 py-3 border-b border-border
-                               hover:bg-muted/40 transition-colors text-left"
-                >
-                    <div className="flex-1">
-                        <p className="text-[13px] font-medium text-foreground">Aparência</p>
-                        <p className="text-[12px] text-muted-foreground">
-                            Alternar entre modo claro e escuro
-                        </p>
+                {/* Aparência: segue o sistema por padrão (HIG, dark-mode › Best practices).
+                    Claro e escuro continuam para quem quer fixar. */}
+                <div className="flex flex-col gap-2 px-4 py-3 border-b border-border">
+                    <p id="appearance-label" className="text-[13px] font-medium text-foreground">Aparência</p>
+                    <div role="radiogroup" aria-labelledby="appearance-label" className="grid grid-cols-3 gap-1 rounded-lg bg-muted p-1">
+                        {APPEARANCE_OPTIONS.map((option) => (
+                            <button
+                                key={option.value}
+                                type="button"
+                                role="radio"
+                                aria-checked={theme === option.value}
+                                onClick={() => setTheme(option.value)}
+                                className={cn(
+                                    "h-10 rounded-md text-[13px] font-medium transition-colors",
+                                    theme === option.value ? "bg-card text-foreground" : "text-muted-foreground"
+                                )}
+                            >
+                                {option.label}
+                            </button>
+                        ))}
                     </div>
-                    {theme === "dark" ? (
-                        <Sun className="w-4 h-4 text-muted-foreground flex-shrink-0" />
-                    ) : (
-                        <Moon className="w-4 h-4 text-muted-foreground flex-shrink-0" />
-                    )}
-                </button>
+                </div>
 
                 {/* Portabilidade de dados */}
                 <button
@@ -98,7 +109,7 @@ export const GovernanceSettings = () => {
                         "w-4 h-4 flex-shrink-0 transition-colors",
                         exportSuccess ? "text-success" : "text-muted-foreground"
                     )}>
-                        {exportSuccess ? <Check className="w-4 h-4" /> : <Download className="w-4 h-4" />}
+                        {exportSuccess ? <AnimatedCheck className="w-4 h-4" /> : <Download className="w-4 h-4" />}
                     </div>
                 </button>
 

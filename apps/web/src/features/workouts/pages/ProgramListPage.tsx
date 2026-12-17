@@ -1,3 +1,5 @@
+import { SavedHighlight } from "@/core/components/SavedHighlight.tsx";
+import { useJustSaved } from "@/core/hooks/useJustSaved.ts";
 import { useState } from "react";
 import { useLocation } from "wouter";
 import { motion, type Variants } from "framer-motion";
@@ -37,6 +39,7 @@ const ProgramListPage = () => {
     const [sharingProgram, setSharingProgram] = useState<ProgramWithWorkouts | null>(null);
 
     const { data: programs, isLoading } = programsQuery;
+    const justSavedId = useJustSaved("program");
 
     const isPending =
         activateProgramMutation.isPending ||
@@ -110,8 +113,8 @@ const ProgramListPage = () => {
                     </div>
                 ) : (
                     programs.map((program) => (
+                        <SavedHighlight key={program.id} active={program.id === justSavedId}>
                         <ProgramListItem
-                            key={program.id}
                             program={program}
                             isPending={isPending}
                             onActivate={() => activateProgramMutation.mutate(program.id)}
@@ -120,6 +123,7 @@ const ProgramListPage = () => {
                             onDelete={() => deleteProgramMutation.mutate(program.id)}
                             onShare={() => setSharingProgram(program)}
                         />
+                        </SavedHighlight>
                     ))
                 )}
             </motion.div>

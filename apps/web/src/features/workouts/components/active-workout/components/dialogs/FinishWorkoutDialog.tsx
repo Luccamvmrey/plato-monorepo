@@ -13,12 +13,15 @@ interface FinishWorkoutDialogProps {
     isOpen: boolean;
     setOpen: (open: boolean) => void;
     onConfirm: () => void;
+    /** Séries planejadas que ainda não foram feitas (pulados não contam). */
+    remainingSets: number;
 }
 
 export const FinishWorkoutDialog = ({
     isOpen,
     setOpen,
-    onConfirm
+    onConfirm,
+    remainingSets,
 }: FinishWorkoutDialogProps) => {
     return (
         <AlertDialog open={isOpen} onOpenChange={setOpen}>
@@ -26,16 +29,18 @@ export const FinishWorkoutDialog = ({
                 <AlertDialogHeader>
                     <AlertDialogTitle>Finalizar mesmo assim?</AlertDialogTitle>
                     <AlertDialogDescription>
-                        Você ainda possui exercícios pendentes neste treino. Tem certeza que deseja finalizar a sessão agora?
+                        {remainingSets > 0
+                            ? `${remainingSets === 1 ? "Falta 1 série" : `Faltam ${remainingSets} séries`} deste treino. O que você já registrou fica salvo.`
+                            : "Ainda há exercícios abertos neste treino. O que você já registrou fica salvo."}
                     </AlertDialogDescription>
                 </AlertDialogHeader>
                 <AlertDialogFooter>
-                    <AlertDialogCancel>Continuar Treinando</AlertDialogCancel>
+                    <AlertDialogCancel>Continuar treino</AlertDialogCancel>
                     <AlertDialogAction 
                         onClick={onConfirm}
                         className="bg-emerald-600 hover:bg-emerald-700"
                     >
-                        Sim, Finalizar
+                        Finalizar agora
                     </AlertDialogAction>
                 </AlertDialogFooter>
             </AlertDialogContent>

@@ -8,7 +8,7 @@ import { Spinner } from "@/components/ui/spinner.tsx";
 import { InlineErrorBanner } from "@/core/components/InlineErrorBanner";
 
 const SignupCard = () => {
-    const { FORM_ID, signup, isLoading, signupError, handleGoBack, errors, handleBlur } = useSignupLogic();
+    const { FORM_ID, signup, isLoading, signupError, handleGoBack, errors, handleBlur, description, draft, saveDraft } = useSignupLogic();
 
     const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
         e.preventDefault();
@@ -24,7 +24,7 @@ const SignupCard = () => {
     return (
         <AuthFormLayout
             title="Bem-vindo ao Plato!"
-            description="Crie uma conta para treinar conosco."
+            description={description}
             action={
                 <Button variant="ghost" size="icon" className="relative tap-target shrink-0" aria-label="Voltar" onClick={handleGoBack}>
                     <ArrowLeft/>
@@ -49,6 +49,8 @@ const SignupCard = () => {
                 onSubmit={handleSubmit}
                 errors={errors}
                 onBlur={handleBlur}
+                draft={draft}
+                onDraftChange={saveDraft}
             />
             {signupError && <InlineErrorBanner message={signupError} />}
         </AuthFormLayout>

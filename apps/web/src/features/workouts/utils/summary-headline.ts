@@ -32,6 +32,6 @@ export const buildSummaryLead = (stats: SummaryStats, trackingMode: TrackingMode
 
 export const buildSummaryMetrics = (stats: SummaryStats): SummaryMetric[] => [
     { label: "Duração", value: formatDurationExtensive(stats.duration) },
-    { label: "Sets", value: String(stats.totalSets) },
+    { label: "Séries", value: String(stats.totalSets) },
     { label: "Exercícios", value: String(stats.completedExercises.length) },
 ];

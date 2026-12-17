@@ -7,6 +7,9 @@ import type { RegisterRequest } from "@/features/auth/auth.types.ts";
 import { useState } from "react";
 import { isValidEmail } from "@/core/utils/validation.ts";
 import { type AxiosError } from "axios";
+import { useQuery } from "@tanstack/react-query";
+import { SharingService } from "@/features/sharing/sharing.service.ts";
+import { useSignupDraft } from "@/features/auth/hooks/useSignupDraft.ts";
 
 type SignupErrors = { name?: string; email?: string; password?: string; terms?: string };
 
@@ -15,6 +18,21 @@ export const useSignupLogic = () => {
     const [, navigate] = useLocation();
     const { returnPath, withReturn } = useReturnPath();
     const [errors, setErrors] = useState<SignupErrors>({});
+    const signupDraft = useSignupDraft();
+
+    // Quem chega por um link compartilhado precisa ver, aqui, o que vai ganhar ao criar a
+    // conta. Mesma chave da página do link: em geral já está em cache.
+    const sharedPlanToken = shareTokenFromReturnPath(returnPath) ?? undefined;
+    const sharedPlanQuery = useQuery({
+        queryKey: ["shared-plan", sharedPlanToken],
+        queryFn: () => SharingService.getPublic(sharedPlanToken ?? ""),
+        enabled: !!sharedPlanToken,
+        retry: false,
+    });
+    const sharedPlan = sharedPlanQuery.data;
+    const description = sharedPlan
+        ? `Crie sua conta para adicionar ${sharedPlan.kind === "PROGRAM" ? "o programa" : "o treino"} “${sharedPlan.name}” aos seus.`
+        : "Crie uma conta para treinar conosco.";
 
     const FORM_ID = "signup-form";
 
@@ -68,9 +86,7 @@ export const useSignupLogic = () => {
             setErrors(newErrors);
             return;
         }
-        const sharedPlanToken = shareTokenFromReturnPath(returnPath) ?? undefined;
-
-        registerMutation.mutate({ ...data, sharedPlanToken });
+        registerMutation.mutate({ ...data, sharedPlanToken }, { onSuccess: signupDraft.clear });
     }
 
     const handleGoBack = () => {
@@ -93,5 +109,8 @@ export const useSignupLogic = () => {
         handleGoBack,
         errors: combinedErrors,
         handleBlur,
+        description,
+        draft: signupDraft.draft,
+        saveDraft: signupDraft.save,
     }
 }

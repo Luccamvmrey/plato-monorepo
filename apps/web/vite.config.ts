@@ -1,4 +1,5 @@
 import { createHash } from "crypto"
+import { execSync } from "child_process"
 import { readFileSync } from "fs"
 import path from "path"
 import tailwindcss from "@tailwindcss/vite"
@@ -13,13 +14,37 @@ const pushHandlerVersion = createHash("sha256")
     .digest("hex")
     .slice(0, 8)
 
+// Identificador do build: o app compara com /version.json para saber que há versão nova.
+// Commit + hora, para dois deploys do mesmo commit (ex.: só mudou env) também contarem.
+const gitSha = (() => {
+    try {
+        return execSync("git rev-parse --short HEAD").toString().trim()
+    } catch {
+        return "local"
+    }
+})()
+const appVersion = `${gitSha}-${Date.now().toString(36)}`
+
 // https://vite.dev/config/
 export default defineConfig({
+    define: {
+        __APP_VERSION__: JSON.stringify(appVersion),
+    },
     plugins: [
+        {
+            name: "plato-version-file",
+            apply: "build",
+            generateBundle() {
+                this.emitFile({ type: "asset", fileName: "version.json", source: JSON.stringify({ version: appVersion }) })
+            },
+        },
         react(),
         tailwindcss(),
         VitePWA({
             registerType: "autoUpdate",
+            // O registro é do app (core/update/app-update.ts), com ?v=<versão> na URL do
+            // sw.js para o Cloudflare não servir o antigo.
+            injectRegister: false,
             includeAssets: ["favicon.ico", "icon.svg", "apple-touch-icon-180x180.png"],
             manifest: {
                 name: "Plato",
@@ -43,6 +68,10 @@ export default defineConfig({
                 ],
             },
             workbox: {
+                // Explícitos: sem o registro injetado, o plugin deixa de gerar os dois e o
+                // service worker novo ficava esperando todas as abas fecharem.
+                skipWaiting: true,
+                clientsClaim: true,
                 importScripts: [`/push-handler.js?v=${pushHandlerVersion}`],
                 navigateFallback: "/index.html",
                 // Rotas servidas pelo API/MCP via Nginx: a navegação tem que chegar ao servidor, não à SPA.

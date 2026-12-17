@@ -1,11 +1,16 @@
+import { markJustSaved } from "@/core/hooks/useJustSaved.ts";
+import { useSuccessState } from "@/core/hooks/useSuccessState.ts";
 import { useMemo, useState } from "react";
 import { useLocation, useParams } from "wouter";
 import { path } from "@/core/constants/path.ts";
 import { usePrograms } from "@/features/workouts/hooks/usePrograms.ts";
 import { useWorkouts } from "@/features/workouts/hooks/useWorkouts.ts";
 
+const SAVED_HOLD_MS = 650;
+
 export const useProgramEditorLogic = () => {
     const navigate = useLocation()[1];
+    const { isSuccess: isSaved, trigger: triggerSaved } = useSuccessState(SAVED_HOLD_MS);
     const { id } = useParams();
     const isNew = !id || id === "new";
 
@@ -79,6 +84,14 @@ export const useProgramEditorLogic = () => {
 
     const isPending = createProgramMutation.isPending || updateProgramMutation.isPending;
     const canSubmit = name.trim().length > 0 && selectedIds.length > 0 && !isPending;
+    // Botão desativado sem motivo à vista deixa a pessoa procurando o que falta.
+    const missingHint = name.trim().length === 0 && selectedIds.length === 0
+        ? "Dê um nome e adicione pelo menos um treino."
+        : name.trim().length === 0
+            ? "Falta dar um nome ao programa."
+            : selectedIds.length === 0
+                ? "Adicione pelo menos um treino."
+                : null;
 
     const handleSubmit = () => {
         if (!canSubmit) return;
@@ -89,7 +102,12 @@ export const useProgramEditorLogic = () => {
             workoutIds: selectedIds,
         };
 
-        const onSuccess = () => navigate(path.PROGRAMS);
+        // Mesmo ritmo do editor de treino: o check se desenha, a lista acende o item.
+        const onSuccess = (saved: { id: number }) => {
+            markJustSaved("program", saved.id);
+            triggerSaved();
+            setTimeout(() => navigate(path.PROGRAMS), SAVED_HOLD_MS);
+        };
 
         if (isNew) {
             createProgramMutation.mutate(payload, { onSuccess });
@@ -118,7 +136,9 @@ export const useProgramEditorLogic = () => {
         handleSubmit,
         handleCancel: () => navigate(path.PROGRAMS),
         canSubmit,
+        missingHint,
         isPending,
+        isSaved,
         isLoading: (!isNew && programByIdQuery.isLoading) || userWorkoutsQuery.isLoading,
         submitError,
     };

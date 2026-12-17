@@ -1,3 +1,5 @@
+import { AnimatedCheck } from "@/core/components/AnimatedCheck.tsx";
+import { cn } from "@/lib/utils.ts";
 import { motion, type Variants } from "framer-motion";
 import { FloatingActionBar } from "@/core/components/FloatingActionBar.tsx";
 import { ArrowLeft, Save } from "lucide-react";
@@ -36,7 +38,9 @@ const ProgramEditorPage = () => {
         handleSubmit,
         handleCancel,
         canSubmit,
+        missingHint,
         isPending,
+        isSaved,
         isLoading,
         submitError,
     } = useProgramEditorLogic();
@@ -113,14 +117,23 @@ const ProgramEditorPage = () => {
             {/* Mesmo padrão da WorkoutEditorActions: barra fixa acima da NavBar, que
                 some com o teclado aberto — salvar nunca é a próxima ação enquanto se
                 digita o nome, e é justamente essa faixa que o teclado oclui. */}
+            {missingHint && (
+                <p className="text-[13px] text-muted-foreground text-center">{missingHint}</p>
+            )}
+
             <FloatingActionBar aboveNav hidden={isKeyboardOpen}>
                 <Button
-                    className="w-full h-12 rounded-2xl font-medium tracking-[-0.01em] gap-2"
+                    className={cn(
+                        "w-full h-12 rounded-2xl font-medium tracking-[-0.01em] gap-2 transition-colors duration-150",
+                        isSaved && "bg-success text-success-foreground hover:bg-success/90 disabled:opacity-100"
+                    )}
                     onClick={handleSubmit}
-                    disabled={!canSubmit}
+                    disabled={!canSubmit || isSaved}
                 >
-                    {isPending ? <Spinner data-icon="inline-start" /> : <Save data-icon="inline-start" />}
-                    {isPending ? "Salvando..." : isNew ? "Criar programa" : "Salvar programa"}
+                    {isSaved
+                        ? <AnimatedCheck className="size-5" />
+                        : isPending ? <Spinner data-icon="inline-start" /> : <Save data-icon="inline-start" />}
+                    {isSaved ? (isNew ? "Criado" : "Salvo") : isPending ? "Salvando..." : isNew ? "Criar programa" : "Salvar programa"}
                 </Button>
             </FloatingActionBar>
         </motion.div>

@@ -100,6 +100,8 @@ export {
 } from "./notifications";
 export { resolveBodyWeightAt } from "./body-weight";
 export { calculateE1RM } from "./e1rm";
+export { rewardForSet } from "./set-reward";
+export type { SetReward, RewardSet } from "./set-reward";
 export {
     calculateAverageRPE,
     calculateSessionDuration,

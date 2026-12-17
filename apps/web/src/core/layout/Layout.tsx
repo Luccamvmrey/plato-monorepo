@@ -25,7 +25,9 @@ const Layout = ({ children }: PropsWithChildren) => {
                 reserves has to be given back — otherwise the padding alone keeps
                 the content pushed above the fold. pb-navbar carrega o
                 env(safe-area-inset-bottom) e a cápsula da sessão, quando há. */}
-            <div className="flex-1 p-4 pt-[calc(env(safe-area-inset-top)+1rem)]">
+            {/* Coluna de celular também em tablet e desktop: sem teto, a 1280px cada campo
+                da série tinha 600px enquanto as barras flutuantes paravam em 480px. */}
+            <div className="flex-1 w-full max-w-[560px] mx-auto p-4 pt-[calc(env(safe-area-inset-top)+1rem)]">
                 {children}
             </div>
             {!isFocusMode && <NavBar />}

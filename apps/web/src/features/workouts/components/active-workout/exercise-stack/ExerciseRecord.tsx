@@ -47,6 +47,7 @@ const SortablePendingItem = ({
                 onClick={(e) => e.stopPropagation()}
                 {...listeners}
                 {...attributes}
+                aria-label={`Reordenar ${record.exercise.name}`}
             >
                 <GripVertical className="size-4" />
             </button>
@@ -69,6 +70,10 @@ const ExerciseRecord = ({
     lastWeight,
 }: ExerciseRecordProps) => {
     const [isExpanded, setIsExpanded] = useState(false);
+    // O que já estava concluído quando a tela abriu aparece pronto; só o que fecha
+    // agora desenha o check.
+    const [completedAtMount] = useState(record.status === "COMPLETED");
+    const justCompleted = !completedAtMount;
 
     switch (record.status) {
         case "COMPLETED":
@@ -77,6 +82,7 @@ const ExerciseRecord = ({
                     <SimpleCompletedExerciseCard
                         record={record}
                         lastWeight={lastWeight}
+                        justCompleted={justCompleted}
                         onAddExtraSet={addExtraSet ? () => addExtraSet(record.exerciseId) : undefined}
                     />
                 );
@@ -94,6 +100,7 @@ const ExerciseRecord = ({
                 <ExerciseHeaderMinimized
                     record={record}
                     onClick={() => setIsExpanded(true)}
+                    justCompleted={justCompleted}
                 />
             );
 

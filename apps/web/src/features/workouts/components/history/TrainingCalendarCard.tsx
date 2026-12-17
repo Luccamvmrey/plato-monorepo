@@ -1,3 +1,4 @@
+import { format } from "date-fns";
 import { cn } from "@/lib/utils";
 import type { TrainingCalendar } from "@/features/workouts/utils/history-summary";
 
@@ -11,7 +12,8 @@ const perWeekLabel = (value: number) =>
  * lista de sessões não mostra falha nem constância.
  */
 export const TrainingCalendarCard = ({ calendar }: { calendar: TrainingCalendar }) => {
-    const { weeks, monthLabels, last28Days, perWeek } = calendar;
+    const { weeks, monthLabels, last28Days, perWeek, windowStart, isNewcomer } = calendar;
+    const windowLabel = isNewcomer ? `desde ${format(windowStart, "dd/MM")}` : "em 4 semanas";
 
     return (
         <section aria-label="Frequência de treino" className="surface p-4 flex flex-col gap-4">
@@ -21,17 +23,19 @@ export const TrainingCalendarCard = ({ calendar }: { calendar: TrainingCalendar 
                         {last28Days}
                     </p>
                     <p className="text-[13px] text-muted-foreground mt-1.5">
-                        {last28Days === 1 ? "treino" : "treinos"} em 4 semanas
+                        {last28Days === 1 ? "treino" : "treinos"} {windowLabel}
                     </p>
                 </div>
-                <p className="text-[13px] text-muted-foreground text-right">
-                    <span className="text-foreground font-medium tabular-nums">{perWeekLabel(perWeek)}</span> por semana
-                </p>
+                {perWeek !== null && (
+                    <p className="text-[13px] text-muted-foreground text-right">
+                        <span className="text-foreground font-medium tabular-nums">{perWeekLabel(perWeek)}</span> por semana
+                    </p>
+                )}
             </div>
 
             <div
                 role="img"
-                aria-label={`${last28Days} treinos nas últimas 4 semanas, média de ${perWeekLabel(perWeek)} por semana`}
+                aria-label={`${last28Days} treinos ${windowLabel}${perWeek !== null ? `, média de ${perWeekLabel(perWeek)} por semana` : ""}`}
                 className="grid gap-x-1 gap-y-1"
                 style={{ gridTemplateColumns: `26px repeat(${weeks.length}, minmax(0, 1fr))` }}
             >

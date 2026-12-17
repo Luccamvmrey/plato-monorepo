@@ -16,7 +16,12 @@ export interface TrainingCalendar {
     /** Rótulo do mês na coluna em que ele começa. */
     monthLabels: { weekIndex: number; label: string }[];
     last28Days: number;
-    perWeek: number;
+    /** Média semanal; null enquanto o histórico tem menos de uma semana (não há média ainda). */
+    perWeek: number | null;
+    /** Início da janela da contagem: 4 semanas atrás, ou o primeiro treino se for mais recente. */
+    windowStart: Date;
+    /** true quando o primeiro treino está dentro das 4 semanas, e a janela começa nele. */
+    isNewcomer: boolean;
 }
 
 const WEEKS_SHOWN = 16;
@@ -62,10 +67,21 @@ export const buildTrainingCalendar = (
         }
     });
 
-    const windowStart = startOfDay(addDays(today, -27));
+    // Quem começou há menos de 4 semanas via "1 treino em 4 semanas · 0,3 por semana" no
+    // primeiro dia. A janela passa a começar no primeiro treino, e a média só aparece
+    // depois de uma semana inteira de histórico.
+    const fourWeeksAgo = startOfDay(addDays(today, -27));
+    const firstSession = completedAt.length > 0
+        ? startOfDay(new Date(Math.min(...completedAt.map((date) => date.getTime()))))
+        : null;
+    const isNewcomer = firstSession !== null && isAfter(firstSession, fourWeeksAgo);
+    const windowStart = isNewcomer ? firstSession : fourWeeksAgo;
     const last28Days = completedAt.filter((date) => !isAfter(windowStart, date)).length;
 
-    return { weeks, monthLabels, last28Days, perWeek: last28Days / 4 };
+    const daysInWindow = Math.round((startOfDay(today).getTime() - windowStart.getTime()) / 86_400_000) + 1;
+    const perWeek = daysInWindow >= 7 ? last28Days / (daysInWindow / 7) : null;
+
+    return { weeks, monthLabels, last28Days, perWeek, windowStart, isNewcomer };
 };
 
 export interface SessionMonth<T> {

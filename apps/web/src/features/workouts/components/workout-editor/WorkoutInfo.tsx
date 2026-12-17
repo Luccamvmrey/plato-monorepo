@@ -2,7 +2,7 @@ import { Label } from "@/components/ui/label.tsx";
 import { Input } from "@/components/ui/input.tsx";
 import { Textarea } from "@/components/ui/textarea.tsx";
 import { Button } from "@/components/ui/button.tsx";
-import { Trash2, X } from "lucide-react";
+import { ArrowLeft, Trash2, X } from "lucide-react";
 import DeletionAlertDialog from "@/core/components/DeletionAlertDialog.tsx";
 import { useWorkoutInfoLogic } from "@/features/workouts/hooks/useWorkoutInfoLogic.ts";
 import { focusNextField } from "@/core/utils/focus.ts";
@@ -36,7 +36,16 @@ const WorkoutInfo = ({ nameError, onNameBlur, onNameChange }: WorkoutInfoProps) 
     return (
         <div className="flex flex-col gap-6">
             <div className="flex w-full items-center justify-between px-1">
-                <h1 className="text-[24px] font-semibold tracking-[-0.03em]">{title} Treino</h1>
+                {/* Editar tem "<" como o editor de programa: antes a única saída era a
+                    barra de abas, e a lixeira ficava sozinha no cabeçalho. */}
+                <div className="flex items-center gap-1">
+                    {id !== "new" && (
+                        <Button variant="ghost" size="icon" className="rounded-full relative tap-target -ml-2" type="button" onClick={handleBack} aria-label="Voltar para treinos">
+                            <ArrowLeft className="size-5" />
+                        </Button>
+                    )}
+                    <h1 className="text-[24px] font-semibold tracking-[-0.03em]">{title} treino</h1>
+                </div>
 
                 {id === "new" ? (
                     <Button variant="ghost" size="icon" className="rounded-full" type="button" onClick={handleBack} aria-label="Fechar editor">
@@ -54,7 +63,7 @@ const WorkoutInfo = ({ nameError, onNameBlur, onNameChange }: WorkoutInfoProps) 
             <div className="flex flex-col gap-4">
                 <div className="w-full flex flex-col gap-2">
                     <Label htmlFor="name" className="text-[13px] font-normal text-muted-foreground ml-1">
-                        Nome do Treino
+                        Nome do treino
                     </Label>
                     <Input
                         id="name"

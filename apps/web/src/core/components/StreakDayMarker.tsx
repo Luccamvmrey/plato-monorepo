@@ -16,12 +16,15 @@ const STATUS_STYLES: Record<WeekDay["status"], string> = {
     rest_used: "bg-muted-foreground/30 border-muted-foreground/30",
     // Ainda não aconteceu — só um contorno
     future: "bg-muted border-border",
+    // Antes do cadastro: não conta para nada, então quase some
+    before_start: "bg-transparent border-border/60",
 };
 
 const STATUS_LABELS: Record<WeekDay["status"], string> = {
     trained: "treinou",
     rest_used: "dia livre usado",
     future: "ainda não",
+    before_start: "antes de começar",
 };
 
 const SIZES = {

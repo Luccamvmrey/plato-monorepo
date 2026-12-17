@@ -39,5 +39,10 @@ const resetPassword = async (req: Request, res: Response) => {
     res.status(204).send();
 }
 
-export { register, login, refresh, forgotPassword, resetPassword }
+const checkResetToken = async (req: Request, res: Response) => {
+    const isValid = await authService.isResetTokenValid(req.body.token);
+    res.status(200).json({ isValid });
+}
+
+export { register, login, refresh, forgotPassword, checkResetToken, resetPassword }
 

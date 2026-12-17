@@ -4,6 +4,7 @@ import { cn } from "@/lib/utils.ts";
 import { useActiveExerciseCardLogic } from "@/features/workouts/hooks/useActiveExerciseCardLogic.ts";
 import { useActiveSetInput } from "@/features/workouts/hooks/useActiveSetInput.ts";
 import { CompletedSetRow } from "./CompletedSetRow";
+import { useSetRewards } from "@/features/workouts/hooks/useSetRewards";
 import { RpeSelector } from "../../components/RpeSelector";
 import { ProgressionChip } from "../../components/ProgressionChip";
 import SessionGroupBadge from "../../components/SessionGroupBadge";
@@ -49,8 +50,11 @@ const ActiveExerciseCard = ({ record, sessionId, history }: ActiveExerciseCardPr
         closeAlternatives,
         handleSubstitute,
         handleSkip,
+        canSkipSet,
+        handleSkipSet,
         isChangingPlan,
     } = useActiveExerciseCardLogic(record, sessionId, history);
+    const { rewardFor, isNew } = useSetRewards(record, history);
     const editSet = useEditPendingSet();
     const warmup = useWarmupEditor(record, sessionId, seed.weight);
 
@@ -99,11 +103,14 @@ const ActiveExerciseCard = ({ record, sessionId, history }: ActiveExerciseCardPr
     // Pular só antes da primeira série — o servidor recusa com série registrada.
     // Trocar, pular e aquecer só com snapshot: sessão legada não tem SessionExercise.
     const exerciseActions: ExerciseAction[] = [
-        ...(warmup.canWarmup ? [{ key: "warmup", label: "Aquecimento", icon: ThermometerSun, onClick: warmup.open, active: record.warmupSets.length > 0 }] : []),
+        ...(warmup.canWarmup ? [{ key: "warmup", label: "Aquecer", icon: ThermometerSun, onClick: warmup.open, active: record.warmupSets.length > 0 }] : []),
         { key: "note", label: "Nota", icon: NotebookPen, onClick: toggleNote, active: noteVisible },
         { key: "bar", label: "Barra", icon: Dumbbell, onClick: toggleEquipmentWeight, active: showEquipmentWeight },
         ...(canChangePlan ? [{ key: "swap", label: "Trocar", icon: ArrowLeftRight, onClick: openAlternatives, disabled: isChangingPlan }] : []),
         ...(canChangePlan && record.logs.length === 0 ? [{ key: "skip", label: "Pular", icon: SkipForward, onClick: handleSkip, disabled: isChangingPlan }] : []),
+        // Depois da primeira série, o lugar do "Pular" é de "Pular série": o exercício já
+        // começou, e o que sobra é decidir que hoje ficam menos séries.
+        ...(canSkipSet ? [{ key: "skip-set", label: "Pular série", icon: SkipForward, onClick: handleSkipSet }] : []),
     ];
 
     // Só os vereditos que mudam a carga ganham chip; os neutros já estão na razão.
@@ -126,6 +133,8 @@ const ActiveExerciseCard = ({ record, sessionId, history }: ActiveExerciseCardPr
                             log={log}
                             deviation={logDeviation(log, index)}
                             onEdit={editSet.isEditable(log) ? () => editSet.open(log) : undefined}
+                            reward={rewardFor(log.id)}
+                            isNew={isNew(log.id)}
                         />
                     ))}
                 </div>
@@ -151,7 +160,7 @@ const ActiveExerciseCard = ({ record, sessionId, history }: ActiveExerciseCardPr
                         </h2>
                         <span
                             className="text-[13px] text-muted-foreground tabular-nums shrink-0"
-                            aria-label={`Set ${activeSetNumber} de ${totalSets}`}
+                            aria-label={`Série ${activeSetNumber} de ${totalSets}`}
                         >
                             {activeSetNumber}/{totalSets}
                         </span>

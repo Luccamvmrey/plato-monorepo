@@ -1,3 +1,5 @@
+import { motion } from "framer-motion";
+import { useStepPulse } from "@/core/hooks/useStepNudge.ts";
 import { Minus, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button.tsx";
 import { Input } from "@/components/ui/input.tsx";
@@ -18,7 +20,14 @@ type ExerciseWeightFieldProps = {
  * Peso opcional, sem precisar abrir o teclado: repetir o da última vez e ajustar nos
  * botões resolve quase todo caso na academia. Digitar continua possível.
  */
-const ExerciseWeightField = ({ id, value, onChange, onStep, onRepeat, lastWeight }: ExerciseWeightFieldProps) => (
+const ExerciseWeightField = ({ id, value, onChange, onStep, onRepeat, lastWeight }: ExerciseWeightFieldProps) => {
+    const { controls, pulse } = useStepPulse();
+    const step = (delta: number) => {
+        onStep(delta);
+        pulse();
+    };
+
+    return (
     <div className="flex flex-col gap-2">
         <div className="flex items-center justify-between gap-3 min-h-8">
             <label htmlFor={id} className="text-[13px] text-muted-foreground">
@@ -39,16 +48,16 @@ const ExerciseWeightField = ({ id, value, onChange, onStep, onRepeat, lastWeight
             <Button
                 type="button"
                 variant="secondary"
-                className="size-12 shrink-0"
+                className="size-12 shrink-0 active:scale-90 transition-transform duration-150"
                 aria-label={`Diminuir ${formatWeightPtBr(WEIGHT_STEP)} ${UNITS.WEIGHT}`}
-                onClick={() => onStep(-WEIGHT_STEP)}
+                onClick={() => step(-WEIGHT_STEP)}
             >
                 <Minus className="size-5" />
             </Button>
 
             {/* type="text" e não "number": o browser descarta a vírgula decimal do teclado
                 pt-BR. A fonte fica em 16px ou mais para o iOS não dar zoom ao focar. */}
-            <div className="relative flex-1 min-w-0">
+            <motion.div animate={controls} className="relative flex-1 min-w-0">
                 <Input
                     id={id}
                     type="text"
@@ -67,19 +76,20 @@ const ExerciseWeightField = ({ id, value, onChange, onStep, onRepeat, lastWeight
                         {UNITS.WEIGHT}
                     </span>
                 )}
-            </div>
+            </motion.div>
 
             <Button
                 type="button"
                 variant="secondary"
-                className="size-12 shrink-0"
+                className="size-12 shrink-0 active:scale-90 transition-transform duration-150"
                 aria-label={`Aumentar ${formatWeightPtBr(WEIGHT_STEP)} ${UNITS.WEIGHT}`}
-                onClick={() => onStep(WEIGHT_STEP)}
+                onClick={() => step(WEIGHT_STEP)}
             >
                 <Plus className="size-5" />
             </Button>
         </div>
     </div>
-);
+    );
+};
 
 export default ExerciseWeightField;

@@ -1,8 +1,8 @@
 export const UNITS = {
     WEIGHT: "kg",
     REPS: "rep",
-    SETS: "sets",
-    SINGLE_SET: "set",
+    SETS: "séries",
+    SINGLE_SET: "série",
     EXERCISES: "exercícios",
     SINGLE_EXERCISE: "exercício",
 } as const;

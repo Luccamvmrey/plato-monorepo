@@ -21,6 +21,10 @@ export const AuthService = {
         await api.post("/auth/forgot-password", { email });
     },
 
+    checkResetToken: async (token: string) => {
+        const { data } = await api.post<{ isValid: boolean }>("/auth/reset-password/check", { token });
+        return data.isValid;
+    },
     resetPassword: async (payload: { token: string; password: string }) => {
         await api.post("/auth/reset-password", payload);
     }

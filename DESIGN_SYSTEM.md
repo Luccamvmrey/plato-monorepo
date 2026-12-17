@@ -213,9 +213,13 @@ acima da pílula, que leva de volta à sessão. Durante a sessão a NavBar some 
 ### Ações de um item
 
 Ação que só existe atrás de um ⋯ ninguém encontra. Na sessão, as ações do exercício são
-uma linha de ícones redondos (`ExerciseActionBar`, `size-10`) no pé do card ativo, com o
-rótulo no `aria-label`/`title`, acesos (`bg-primary/15 text-primary`) quando um liga/desliga
-está ligado. O ⋯ fica só para o raro e perigoso (cancelar treino).
+uma linha de ícones redondos (`ExerciseActionBar`, `size-10`) no pé do card ativo, cada um
+com o nome em 11px embaixo (verbo curto: Aquecer, Nota, Barra, Trocar, Pular), acesos
+(`bg-primary/15 text-primary`) quando um liga/desliga está ligado. Ícone sozinho não
+basta: na auditoria de 17/12/2026 ninguém de primeira viagem sabia que o termômetro era o
+aquecimento. "Pular" (o exercício) só existe antes da primeira
+série; depois dela, o mesmo lugar vira "Pular série", que tira uma série do alvo desta sessão
+(não do plano). O "+ Série extra" do card concluído desfaz. O ⋯ fica só para o raro e perigoso (cancelar treino).
 
 ### Tela de exercício (modo foco, 11/12/2026)
 
@@ -274,6 +278,22 @@ O filtro selecionado usa a cor do próprio grupo, não `primary`:
 ```
 
 ---
+
+### Texto da interface (17/12/2026)
+
+- **Série**, nunca "set" (Confirmar série 2, Corrigir série 1, 4 séries). "Bi-set" fica,
+  é o nome do método. **Recordes**, nunca "PRs".
+- **Caixa de frase** em títulos e botões: "Finalizar treino", "Salvar treino", "Novo
+  exercício". Só nome próprio e início de frase levam maiúscula.
+- Botão de diálogo diz o que acontece ("Finalizar agora", "Continuar treino"), nunca
+  "Sim"/"Não".
+- Unidades vêm de `core/constants/units.ts`.
+
+### Aparência e largura
+
+- Tema padrão segue o sistema; o Perfil oferece Automático / Claro / Escuro.
+- O conteúdo do `Layout` tem `max-w-[560px]` centralizado: em tablet e desktop o app é
+  uma coluna de celular, alinhada com as barras flutuantes.
 
 ## 7. Gráficos (Recharts)
 
@@ -437,8 +457,23 @@ const staggerItem = {
 | Elemento colapsa / expande | `layout` prop + `ease` |
 | Modal ou sheet abre | `initial: { y: 20, opacity: 0 }` + `ease` |
 | Troca de exercício / tela filha | `initial: { opacity: 0, y: 8 }` + `ease` |
+| Confirmação que leva embora (salvar) | `<AnimatedCheck>` no botão + ~650 ms antes de navegar. Nunca 1,5 s parado: lê como travado |
+| Série confirmada entra na lista | Altura 0 → auto em 160 ms + `<AnimatedCheck play>`. Só a série nova; as que já estavam aparecem prontas |
+| Exercício concluído | `<AnimatedCheck circle play={justCompleted}>`: círculo e check se desenham só no que fechou agora |
+| Fim do descanso | Barra verde enche em 350 ms e o texto pulsa uma vez |
+| +/− em número (séries, reps) | `useStepNudge`: o número entra rolando do lado do passo, 180 ms. Campo com borda (carga): `useStepPulse`, um aperto |
+| Chip ou botão de passo tocado | `active:scale-90` + `transition-[...,transform] duration-150` (CSS, sem framer) |
+| Volta do editor para a lista | `markJustSaved` no editor + `<SavedHighlight>` na lista: anel azul que some em ~1,4 s e rola até o item |
+| Sequência ganha um dia | `useNewStreakDays`: o marcador novo cresce com mola e a chama balança, uma vez por dia visto |
+| Série que superou o último treino | Selo `<SetRewardBadge>` na linha + `<SetRewardLine>` na barra flutuante por 5 s + vibração curta. Só a série recém-feita anima |
+
+### Recompensa: quando comemorar
+- Só o que é verdade e mensurável: recorde de carga, mais reps com a mesma carga, mais carga sem perder reps (`rewardForSet`). Repetir o de sempre não ganha nada, senão a festa perde o valor.
+- O feedback de uma série vai na barra flutuante, não no card: o card pode trocar na hora (última série, bi-set).
 
 ### O que nunca animar
+- Troca de aba da navegação: a barra já anima, mais movimento ali é enfeite
+- Nada que atrase o botão de confirmar série
 - Mudanças de cor de texto
 - Bordas
 - Hover states — use `transition-opacity` ou `transition-colors` do Tailwind

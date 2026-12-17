@@ -1,3 +1,5 @@
+import { useStepNudge } from "@/core/hooks/useStepNudge.ts";
+import { motion } from "framer-motion";
 import type { KeyboardEvent } from "react";
 import { cn } from "@/lib/utils.ts";
 import { Button } from "@/components/ui/button.tsx";
@@ -28,18 +30,27 @@ type TargetStepperProps = {
     onChange: (value: number) => void;
 };
 
-const STEP_BUTTON = "h-12 w-11 shrink-0 flex items-center justify-center text-muted-foreground hover:text-foreground active:bg-accent transition-colors";
+const STEP_BUTTON = "h-12 w-11 shrink-0 flex items-center justify-center text-muted-foreground hover:text-foreground active:bg-accent active:scale-90 transition-[color,background-color,transform] duration-150";
 
 /**
  * Ajustar séries e reps é um toque na maior parte das vezes: ir de 3 para 4 não precisa
  * abrir o teclado. O número continua editável, para saltos maiores.
  */
-const TargetStepper = ({ field, caption, label, value, onChange }: TargetStepperProps) => (
+const TargetStepper = ({ field, caption, label, value, onChange }: TargetStepperProps) => {
+    const { controls, nudge } = useStepNudge();
+    const step = (direction: 1 | -1) => {
+        const next = Math.max(1, value + direction);
+        if (next === value) return;
+        onChange(next);
+        nudge(direction);
+    };
+
+    return (
     <div className="flex-1 min-w-0 flex items-center rounded-lg bg-muted">
         <button
             type="button"
             aria-label={`Diminuir: ${label}`}
-            onClick={() => onChange(Math.max(1, value - 1))}
+            onClick={() => step(-1)}
             className={cn(STEP_BUTTON, "rounded-l-lg")}
         >
             <Minus className="size-4" />
@@ -47,7 +58,8 @@ const TargetStepper = ({ field, caption, label, value, onChange }: TargetStepper
         {/* <label> para o toque na legenda também focar: a área do campo são os 48px. */}
         <label className="flex-1 min-w-0 h-12 flex flex-col items-center justify-center cursor-text">
             {/* 16px ou mais: abaixo disso o iOS dá zoom ao focar. */}
-            <input
+            <motion.input
+                animate={controls}
                 type="number"
                 inputMode="numeric"
                 enterKeyHint="next"
@@ -66,13 +78,14 @@ const TargetStepper = ({ field, caption, label, value, onChange }: TargetStepper
         <button
             type="button"
             aria-label={`Aumentar: ${label}`}
-            onClick={() => onChange(value + 1)}
+            onClick={() => step(1)}
             className={cn(STEP_BUTTON, "rounded-r-lg")}
         >
             <Plus className="size-4" />
         </button>
     </div>
-);
+    );
+};
 
 type ExerciseItemProps = {
     exercise: WorkoutExerciseDraft;
@@ -138,6 +151,8 @@ const ExerciseItem = ({ exercise, membership, canGroupWithNext }: ExerciseItemPr
                 <div
                     {...attributes}
                     {...listeners}
+                    // O dnd-kit dá role=button à alça; sem nome, o leitor de tela dizia só "botão".
+                    aria-label={`Reordenar ${exercise.exercise.name}`}
                     className="cursor-grab active:cursor-grabbing p-1 -ml-1 text-muted-foreground hover:text-foreground transition-colors touch-none relative tap-target"
                 >
                     <GripVertical data-icon="inline" className="size-5" />
