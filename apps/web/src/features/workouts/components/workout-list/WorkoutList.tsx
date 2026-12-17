@@ -1,3 +1,5 @@
+import { SavedHighlight } from "@/core/components/SavedHighlight.tsx";
+import { useJustSaved } from "@/core/hooks/useJustSaved.ts";
 import { useMemo } from "react";
 import type { ReactNode } from "react";
 import type { Workout } from "@/features/workouts/workout.types.ts";
@@ -59,6 +61,8 @@ const WorkoutList = ({
         };
     }, [workouts, cycle, isArchivedView]);
 
+    const justSavedId = useJustSaved("workout");
+
     const cycleEntryFor = (workoutId: number) =>
         cycle?.find((entry) => entry.workoutId === workoutId);
 
@@ -88,11 +92,12 @@ const WorkoutList = ({
     }
 
     const standaloneItems = standalone.map((workout) => (
-        <WorkoutListItem
-            workout={workout}
-            key={workout.id}
-            isLastDone={workout.id === lastCompletedWorkoutId}
-        />
+        <SavedHighlight key={workout.id} active={workout.id === justSavedId}>
+            <WorkoutListItem
+                workout={workout}
+                isLastDone={workout.id === lastCompletedWorkoutId}
+            />
+        </SavedHighlight>
     ));
 
     if (inProgram.length === 0) {
@@ -105,14 +110,16 @@ const WorkoutList = ({
     return (
         <div className="flex flex-col gap-5">
             {featured && (
-                <WorkoutListItem
-                    workout={featured}
-                    isLastDone={featured.id === lastCompletedWorkoutId}
-                    cycleEntry={cycleEntryFor(featured.id)}
-                    cycleTotal={cycle?.length}
-                    programName={programName}
-                    isFeatured
-                />
+                <SavedHighlight active={featured.id === justSavedId}>
+                    <WorkoutListItem
+                        workout={featured}
+                        isLastDone={featured.id === lastCompletedWorkoutId}
+                        cycleEntry={cycleEntryFor(featured.id)}
+                        cycleTotal={cycle?.length}
+                        programName={programName}
+                        isFeatured
+                    />
+                </SavedHighlight>
             )}
 
             {restOfCycle.length > 0 && (
@@ -129,13 +136,14 @@ const WorkoutList = ({
                     }
                 >
                     {restOfCycle.map((workout) => (
-                        <WorkoutListItem
-                            workout={workout}
-                            key={workout.id}
-                            isLastDone={workout.id === lastCompletedWorkoutId}
-                            cycleEntry={cycleEntryFor(workout.id)}
-                            cycleTotal={cycle?.length}
-                        />
+                        <SavedHighlight key={workout.id} active={workout.id === justSavedId}>
+                            <WorkoutListItem
+                                workout={workout}
+                                isLastDone={workout.id === lastCompletedWorkoutId}
+                                cycleEntry={cycleEntryFor(workout.id)}
+                                cycleTotal={cycle?.length}
+                            />
+                        </SavedHighlight>
                     ))}
                 </Section>
             )}

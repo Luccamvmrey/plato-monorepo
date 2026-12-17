@@ -1,5 +1,6 @@
+import { AnimatedCheck } from "@/core/components/AnimatedCheck.tsx";
 import { useState } from "react";
-import { Settings, Download, LogOut, Trash2, Check } from "lucide-react";
+import { Settings, Download, LogOut, Trash2 } from "lucide-react";
 import { useUserSettings } from "../hooks/useUserSettings";
 import { TrackingModeSetting } from "./TrackingModeSetting";
 import { BetaProgramSetting } from "./BetaProgramSetting";
@@ -108,7 +109,7 @@ export const GovernanceSettings = () => {
                         "w-4 h-4 flex-shrink-0 transition-colors",
                         exportSuccess ? "text-success" : "text-muted-foreground"
                     )}>
-                        {exportSuccess ? <Check className="w-4 h-4" /> : <Download className="w-4 h-4" />}
+                        {exportSuccess ? <AnimatedCheck className="w-4 h-4" /> : <Download className="w-4 h-4" />}
                     </div>
                 </button>
 

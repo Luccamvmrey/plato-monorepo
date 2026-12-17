@@ -4,6 +4,8 @@ import { FloatingActionBar } from "@/core/components/FloatingActionBar.tsx";
 import { cn } from "@/lib/utils.ts";
 import { useActiveWorkoutStore } from "@/features/workouts/stores/active-workout.store";
 import { RestTimerBar } from "./RestTimerBar";
+import { SetRewardLine } from "./SetRewardLine";
+import type { LatestSetReward } from "@/features/workouts/hooks/useSetRewards";
 
 interface ActiveWorkoutActionsProps {
     onFinishClick: () => void;
@@ -12,6 +14,8 @@ interface ActiveWorkoutActionsProps {
     isAllCompleted: boolean;
     /** Ocupa o lugar do descanso e do Finalizar: a vez do parceiro na jam. */
     overridePanel?: ReactNode;
+    /** A série que acabou de superar a anterior: sobe uma linha acima do que estiver aqui. */
+    latestReward?: LatestSetReward | null;
 }
 
 export const ActiveWorkoutActions = ({
@@ -20,6 +24,7 @@ export const ActiveWorkoutActions = ({
     isCancelPending,
     isAllCompleted,
     overridePanel,
+    latestReward = null,
 }: ActiveWorkoutActionsProps) => {
     const isKeyboardOpen = useKeyboardOpen();
     const isResting = useActiveWorkoutStore((s) => s.restEndsAt !== null);
@@ -47,6 +52,7 @@ export const ActiveWorkoutActions = ({
         // Finishing is never the next action while logging a set, and this bar sits
         // directly over the RPE selector and confirm button once the keyboard is up.
         <FloatingActionBar hidden={isKeyboardOpen}>
+            <SetRewardLine latest={latestReward} />
             {/* Uma linha só: o descanso ocupa o lugar do Finalizar enquanto corre.
                 Empilhados, os dois cobriam o botão de confirmar a próxima série. */}
             {/* A vez do parceiro pode durar o quanto ele quiser: o Finalizar encolhe ao

@@ -457,8 +457,23 @@ const staggerItem = {
 | Elemento colapsa / expande | `layout` prop + `ease` |
 | Modal ou sheet abre | `initial: { y: 20, opacity: 0 }` + `ease` |
 | Troca de exercício / tela filha | `initial: { opacity: 0, y: 8 }` + `ease` |
+| Confirmação que leva embora (salvar) | `<AnimatedCheck>` no botão + ~650 ms antes de navegar. Nunca 1,5 s parado: lê como travado |
+| Série confirmada entra na lista | Altura 0 → auto em 160 ms + `<AnimatedCheck play>`. Só a série nova; as que já estavam aparecem prontas |
+| Exercício concluído | `<AnimatedCheck circle play={justCompleted}>`: círculo e check se desenham só no que fechou agora |
+| Fim do descanso | Barra verde enche em 350 ms e o texto pulsa uma vez |
+| +/− em número (séries, reps) | `useStepNudge`: o número entra rolando do lado do passo, 180 ms. Campo com borda (carga): `useStepPulse`, um aperto |
+| Chip ou botão de passo tocado | `active:scale-90` + `transition-[...,transform] duration-150` (CSS, sem framer) |
+| Volta do editor para a lista | `markJustSaved` no editor + `<SavedHighlight>` na lista: anel azul que some em ~1,4 s e rola até o item |
+| Sequência ganha um dia | `useNewStreakDays`: o marcador novo cresce com mola e a chama balança, uma vez por dia visto |
+| Série que superou o último treino | Selo `<SetRewardBadge>` na linha + `<SetRewardLine>` na barra flutuante por 5 s + vibração curta. Só a série recém-feita anima |
+
+### Recompensa: quando comemorar
+- Só o que é verdade e mensurável: recorde de carga, mais reps com a mesma carga, mais carga sem perder reps (`rewardForSet`). Repetir o de sempre não ganha nada, senão a festa perde o valor.
+- O feedback de uma série vai na barra flutuante, não no card: o card pode trocar na hora (última série, bi-set).
 
 ### O que nunca animar
+- Troca de aba da navegação: a barra já anima, mais movimento ali é enfeite
+- Nada que atrase o botão de confirmar série
 - Mudanças de cor de texto
 - Bordas
 - Hover states — use `transition-opacity` ou `transition-colors` do Tailwind

@@ -1,20 +1,23 @@
 import type { EnrichedExerciseRecord } from "@/features/workouts/workout.types.ts";
-import { CheckCircle2, ChevronDown } from "lucide-react";
+import { ChevronDown } from "lucide-react";
+import { AnimatedCheck } from "@/core/components/AnimatedCheck.tsx";
 
 type ExerciseHeaderMinimizedProps = {
     record: EnrichedExerciseRecord;
     onClick?: () => void;
+    /** Acabou de ser concluído nesta tela: o check se desenha. */
+    justCompleted?: boolean;
 };
 
 /** Exercício concluído: uma linha, a mesma nos dois modos de registro. */
-const ExerciseHeaderMinimized = ({ record, onClick }: ExerciseHeaderMinimizedProps) => (
+const ExerciseHeaderMinimized = ({ record, onClick, justCompleted = false }: ExerciseHeaderMinimizedProps) => (
     <button
         type="button"
         aria-expanded={false}
         onClick={onClick}
         className="w-full min-h-14 flex items-center gap-3 px-4 py-3 text-left surface transition-transform active:scale-[0.99]"
     >
-        <CheckCircle2 className="size-5 text-success shrink-0" />
+        <AnimatedCheck circle play={justCompleted} className="size-5 text-success" />
         <span className="flex-1 min-w-0 text-[14px] font-medium truncate">{record.exercise.name}</span>
         <span className="text-[13px] text-muted-foreground tabular-nums whitespace-nowrap">
             {record.logs.length}/{record.effectiveTargetSets}

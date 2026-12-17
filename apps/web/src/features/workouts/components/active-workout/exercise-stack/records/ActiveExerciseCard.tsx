@@ -4,6 +4,7 @@ import { cn } from "@/lib/utils.ts";
 import { useActiveExerciseCardLogic } from "@/features/workouts/hooks/useActiveExerciseCardLogic.ts";
 import { useActiveSetInput } from "@/features/workouts/hooks/useActiveSetInput.ts";
 import { CompletedSetRow } from "./CompletedSetRow";
+import { useSetRewards } from "@/features/workouts/hooks/useSetRewards";
 import { RpeSelector } from "../../components/RpeSelector";
 import { ProgressionChip } from "../../components/ProgressionChip";
 import SessionGroupBadge from "../../components/SessionGroupBadge";
@@ -53,6 +54,7 @@ const ActiveExerciseCard = ({ record, sessionId, history }: ActiveExerciseCardPr
         handleSkipSet,
         isChangingPlan,
     } = useActiveExerciseCardLogic(record, sessionId, history);
+    const { rewardFor, isNew } = useSetRewards(record, history);
     const editSet = useEditPendingSet();
     const warmup = useWarmupEditor(record, sessionId, seed.weight);
 
@@ -131,6 +133,8 @@ const ActiveExerciseCard = ({ record, sessionId, history }: ActiveExerciseCardPr
                             log={log}
                             deviation={logDeviation(log, index)}
                             onEdit={editSet.isEditable(log) ? () => editSet.open(log) : undefined}
+                            reward={rewardFor(log.id)}
+                            isNew={isNew(log.id)}
                         />
                     ))}
                 </div>

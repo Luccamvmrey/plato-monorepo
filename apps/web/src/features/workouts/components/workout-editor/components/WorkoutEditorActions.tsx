@@ -1,5 +1,6 @@
 import { Button } from "@/components/ui/button.tsx";
-import { Check, Save } from "lucide-react";
+import { Save } from "lucide-react";
+import { AnimatedCheck } from "@/core/components/AnimatedCheck.tsx";
 import { useKeyboardOpen } from "@/core/hooks/useKeyboardOpen.ts";
 import { FloatingActionBar } from "@/core/components/FloatingActionBar.tsx";
 import { cn } from "@/lib/utils";
@@ -21,18 +22,18 @@ export const WorkoutEditorActions = ({ formId, isSaving, isSuccess }: WorkoutEdi
                 form={formId}
                 variant="default"
                 className={cn(
-                    "w-full h-12 rounded-2xl font-medium tracking-tight gap-2 transition-colors",
-                    isSuccess && "bg-success text-success-foreground hover:bg-success/90"
+                    "w-full h-12 rounded-2xl font-medium tracking-tight gap-2 transition-colors duration-150",
+                    isSuccess && "bg-success text-success-foreground hover:bg-success/90 disabled:opacity-100"
                 )}
                 type="submit"
                 disabled={isSaving || isSuccess}
             >
                 {isSuccess ? (
-                    <Check data-icon="inline-start" />
+                    <AnimatedCheck className="size-5" />
                 ) : (
                     <Save data-icon="inline-start" />
                 )}
-                {isSaving ? "Salvando..." : isSuccess ? "Salvo!" : "Salvar treino"}
+                {isSaving ? "Salvando..." : isSuccess ? "Salvo" : "Salvar treino"}
             </Button>
         </FloatingActionBar>
     );

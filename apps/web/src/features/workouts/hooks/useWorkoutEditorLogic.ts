@@ -1,3 +1,4 @@
+import { markJustSaved } from "@/core/hooks/useJustSaved.ts";
 import { useLocation, useParams } from "wouter";
 import { useWorkouts } from "./useWorkouts";
 import { useWorkoutEditorStore } from "@/features/workouts/stores/workout-editor.store";
@@ -9,6 +10,8 @@ import { focusField } from "@/core/utils/focus";
 import { findRedundantGroups } from "@/features/workouts/utils/movement";
 import type { WorkoutExerciseDraft } from "@/features/workouts/stores/workout-editor.store";
 import type { Exercise } from "@/features/workouts/workout.types";
+
+const SAVED_HOLD_MS = 650;
 
 export const useWorkoutEditorLogic = () => {
     const { id } = useParams();
@@ -28,7 +31,9 @@ export const useWorkoutEditorLogic = () => {
 
     const [validationErrors, setValidationErrors] = useState<{ name?: string; exercises?: string }>({});
     const [inspectedDraft, setInspectedDraft] = useState<WorkoutExerciseDraft | null>(null);
-    const { isSuccess, trigger: triggerSuccess } = useSuccessState();
+    // O check se desenha em ~0,3 s; o resto é só o tempo de o olho ler "Salvo".
+    // Com 1,5 s parado, a tela parecia travada.
+    const { isSuccess, trigger: triggerSuccess } = useSuccessState(SAVED_HOLD_MS);
 
     const saveError = (updateWorkoutMutation.isError || createWorkoutMutation.isError)
         ? "Erro ao salvar treino. Verifique sua conexão e tente novamente."
@@ -126,14 +131,13 @@ export const useWorkoutEditorLogic = () => {
         };
 
         try {
-            if (id && id !== "new") {
-                await updateWorkoutMutation.mutateAsync({ id, payload });
-            } else {
-                await createWorkoutMutation.mutateAsync(payload);
-            }
+            const saved = id && id !== "new"
+                ? await updateWorkoutMutation.mutateAsync({ id, payload })
+                : await createWorkoutMutation.mutateAsync(payload);
+            markJustSaved("workout", saved.id);
             reset();
             triggerSuccess();
-            await new Promise(r => setTimeout(r, 1500));
+            await new Promise(r => setTimeout(r, SAVED_HOLD_MS));
             navigate(path.WORKOUTS);
         } catch {
             // saveError is derived from mutation.isError above

@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { CheckCircle2, ChevronDown, Plus } from "lucide-react";
+import { ChevronDown, Plus } from "lucide-react";
+import { AnimatedCheck } from "@/core/components/AnimatedCheck.tsx";
 import { cn } from "@/lib/utils.ts";
 import { useExerciseWeightInput } from "@/features/workouts/hooks/useExerciseWeightInput.ts";
 import { repLabelFor } from "@/features/workouts/hooks/useSimpleExerciseCardLogic.ts";
@@ -14,10 +15,12 @@ type SimpleCompletedExerciseCardProps = {
     record: EnrichedExerciseRecord;
     lastWeight?: number;
     onAddExtraSet?: () => void;
+    /** Acabou de ser concluído nesta tela: o check se desenha. */
+    justCompleted?: boolean;
 };
 
 /** Fechado é uma linha: o exercício acabou. Abrir serve para corrigir o que foi marcado. */
-const SimpleCompletedExerciseCard = ({ record, lastWeight, onAddExtraSet }: SimpleCompletedExerciseCardProps) => {
+const SimpleCompletedExerciseCard = ({ record, lastWeight, onAddExtraSet, justCompleted = false }: SimpleCompletedExerciseCardProps) => {
     const [isOpen, setIsOpen] = useState(false);
     const weight = useExerciseWeightInput(record, lastWeight);
     const undoLastSet = useActiveWorkoutStore((s) => s.undoLastSet);
@@ -33,7 +36,7 @@ const SimpleCompletedExerciseCard = ({ record, lastWeight, onAddExtraSet }: Simp
                 onClick={() => setIsOpen((open) => !open)}
                 className="w-full min-h-14 flex items-center gap-3 px-4 py-3 text-left"
             >
-                <CheckCircle2 className="size-5 text-success shrink-0" />
+                <AnimatedCheck circle play={justCompleted} className="size-5 text-success" />
                 <span className="flex-1 min-w-0 text-[14px] font-medium text-foreground truncate">
                     {record.exercise.name}
                 </span>

@@ -23,7 +23,7 @@ export const RpeSelector = ({ value, onChange, disabled }: RpeSelectorProps) => 
                     onPointerDown={(e) => e.preventDefault()}
                     onClick={() => onChange(rpe.toString())}
                     className={cn(
-                        "flex-1 h-11 rounded-md text-[13px] transition-colors",
+                        "flex-1 h-11 rounded-md text-[13px] active:scale-90 transition-[color,background-color,transform] duration-150",
                         value === rpe.toString()
                             ? "bg-primary/15 text-primary border border-primary/30"
                             : "bg-muted text-muted-foreground"
