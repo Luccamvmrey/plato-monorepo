@@ -72,7 +72,7 @@ const WorkoutList = ({
                 {isArchivedView ? (
                     <p className="text-muted-foreground font-medium">Nenhum treino arquivado</p>
                 ) : (
-                    <div className="flex flex-col items-center gap-2">
+                    <div data-tour="start-options" className="flex flex-col items-center gap-2 rounded-xl">
                         {hasSuggestedPrograms && (
                             <Button className="h-[52px] px-5 font-medium" onClick={() => navigate(path.SUGGESTED)}>
                                 Começar com um programa pronto

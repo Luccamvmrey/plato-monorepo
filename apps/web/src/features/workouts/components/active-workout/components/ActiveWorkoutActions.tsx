@@ -34,6 +34,7 @@ export const ActiveWorkoutActions = ({
 
     const finishButton = (className: string) => (
         <button
+            data-tour="finish-workout"
             onClick={onFinishClick}
             disabled={isFinishPending || isCancelPending}
             className={cn(

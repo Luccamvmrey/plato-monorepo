@@ -289,6 +289,15 @@ O filtro selecionado usa a cor do próprio grupo, não `primary`:
   "Sim"/"Não".
 - Unidades vêm de `core/constants/units.ts`.
 
+### Tour de primeira abertura (18/12/2026)
+
+- `<Tour id>` mostra caixinhas apontando para elementos com `data-tour="..."`. Textos em
+  `features/tour/tour-steps.ts`; passo cujo elemento não está na tela é pulado.
+- Dois tours: `home` (tela inicial) e `session` (primeiro treino, fora de jam). Abrem uma vez
+  por conta e aparelho, só para quem nunca concluiu um treino. Rever: Perfil › Configurações.
+- Uma ideia por caixa, duas frases curtas, no máximo 6 passos. Ao mudar uma tela apontada,
+  confira se o `data-tour` continua no lugar.
+
 ### Aparência e largura
 
 - Tema padrão segue o sistema; o Perfil oferece Automático / Claro / Escuro.

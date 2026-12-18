@@ -24,7 +24,8 @@ const SPRING = { type: "spring", stiffness: 500, damping: 30 } as const;
  */
 const SetTiles = ({ total, done, repLabel, onDone, onUndo, compact }: SetTilesProps) => (
     <div
-        className="grid gap-2"
+        data-tour="set-tiles"
+        className="grid gap-2 rounded-xl"
         style={{ gridTemplateColumns: `repeat(${columnsFor(total)}, minmax(0, 1fr))` }}
     >
         {Array.from({ length: total }).map((_, index) => {

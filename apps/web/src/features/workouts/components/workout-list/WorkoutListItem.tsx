@@ -149,7 +149,7 @@ const WorkoutListItem = ({ workout, isLastDone, cycleEntry, cycleTotal, isFeatur
 
     if (isFeatured) {
         return (
-            <section aria-label="Próximo treino" className="rounded-xl bg-card border-2 border-primary/40">
+            <section data-tour="workout-card" aria-label="Próximo treino" className="rounded-xl bg-card border-2 border-primary/40">
                 <div className="flex flex-col gap-3 p-4">
                     <button
                         type="button"
@@ -194,7 +194,7 @@ const WorkoutListItem = ({ workout, isLastDone, cycleEntry, cycleTotal, isFeatur
     }
 
     return (
-        <div className="surface">
+        <div data-tour="workout-card" className="surface">
             <div className="flex items-center gap-2 pr-3">
                 <button
                     type="button"

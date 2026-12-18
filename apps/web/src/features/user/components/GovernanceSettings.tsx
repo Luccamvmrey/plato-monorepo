@@ -1,6 +1,6 @@
 import { AnimatedCheck } from "@/core/components/AnimatedCheck.tsx";
 import { useState } from "react";
-import { Settings, Download, LogOut, Trash2 } from "lucide-react";
+import { Settings, CircleHelp, Download, LogOut, Trash2 } from "lucide-react";
 import { useUserSettings } from "../hooks/useUserSettings";
 import { TrackingModeSetting } from "./TrackingModeSetting";
 import { BetaProgramSetting } from "./BetaProgramSetting";
@@ -20,6 +20,10 @@ import {
 import { Input } from "@/components/ui/input";
 import { InlineErrorBanner } from "@/core/components/InlineErrorBanner";
 import { cn } from "@/lib/utils";
+import { useLocation } from "wouter";
+import { path } from "@/core/constants/path.ts";
+import { useAuthStore } from "@/features/auth/auth.store.ts";
+import { requestTourReplay } from "@/features/tour/tour-storage.ts";
 
 const APPEARANCE_OPTIONS = [
     { value: "system", label: "Automático" },
@@ -40,8 +44,15 @@ export const GovernanceSettings = () => {
         exportError,
         deleteError,
     } = useUserSettings();
+    const userId = useAuthStore((state) => state.user?.id);
+    const [, navigate] = useLocation();
     const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
     const [confirmText, setConfirmText] = useState("");
+
+    const handleReplayTour = () => {
+        requestTourReplay(userId);
+        navigate(path.WORKOUTS);
+    };
 
     const onDeleteConfirm = async () => {
         await handleDeleteAccount();
@@ -91,6 +102,21 @@ export const GovernanceSettings = () => {
                         ))}
                     </div>
                 </div>
+
+                <button
+                    type="button"
+                    onClick={handleReplayTour}
+                    className="flex items-center gap-3 w-full px-4 py-3 border-b border-border
+                               hover:bg-muted/40 transition-colors text-left"
+                >
+                    <div className="flex-1">
+                        <p className="text-[13px] font-medium text-foreground">Rever o tour do app</p>
+                        <p className="text-[12px] text-muted-foreground">
+                            Na tela inicial e no próximo treino
+                        </p>
+                    </div>
+                    <CircleHelp className="w-4 h-4 text-muted-foreground flex-shrink-0" />
+                </button>
 
                 {/* Portabilidade de dados */}
                 <button

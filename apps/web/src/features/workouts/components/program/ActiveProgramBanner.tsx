@@ -19,6 +19,7 @@ const ActiveProgramBanner = () => {
     return (
         <button
             type="button"
+            data-tour="rotation"
             onClick={() => navigate(path.PROGRAMS)}
             className="w-full min-h-12 flex items-center gap-3 px-4 py-3 rounded-xl border border-dashed border-border text-left transition-colors hover:bg-muted/40"
         >

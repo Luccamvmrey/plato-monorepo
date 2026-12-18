@@ -15,6 +15,7 @@ import { CoachSessionMessage } from "@/features/workouts/components/active-worko
 import { InlineErrorBanner } from "@/core/components/InlineErrorBanner";
 import { useKeyboardOpen } from "@/core/hooks/useKeyboardOpen.ts";
 import { cn } from "@/lib/utils.ts";
+import { Tour } from "@/features/tour/Tour.tsx";
 import { JamStrip } from "@/features/jam/components/JamStrip.tsx";
 import { JamSheet } from "@/features/jam/components/JamSheet.tsx";
 import { JamMyTurnBanner } from "@/features/jam/components/JamMyTurnBanner.tsx";
@@ -139,6 +140,9 @@ const ActiveWorkoutPage = () => {
                     className="mt-3"
                 />
             )}
+
+            {/* Numa jam o parceiro está esperando: as caixinhas ficam para o treino sozinho. */}
+            <Tour id="session" isScreenReady={!activeJam.isActive} />
 
             <FinishWorkoutDialog
                 isOpen={isConfirmOpen}

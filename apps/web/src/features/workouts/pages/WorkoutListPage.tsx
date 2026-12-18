@@ -7,6 +7,7 @@ import ActiveProgramBanner from "@/features/workouts/components/program/ActivePr
 import { WorkoutListSkeleton } from "@/features/workouts/components/workout-list/WorkoutListSkeleton.tsx";
 import WorkoutListHeader from "@/features/workouts/components/workout-list/WorkoutListHeader.tsx";
 import WorkoutList from "@/features/workouts/components/workout-list/WorkoutList.tsx";
+import { Tour } from "@/features/tour/Tour.tsx";
 import StreakWidget from "@/features/workouts/components/workout-list/StreakWidget.tsx";
 
 const stagger: Variants = {
@@ -83,6 +84,8 @@ const WorkoutListPage = () => {
                     {showArchived ? "Voltar para os treinos ativos" : "Ver treinos arquivados"}
                 </button>
             </motion.div>
+
+            <Tour id="home" isScreenReady={!isLoading && !showArchived} />
         </motion.div>
     );
 };

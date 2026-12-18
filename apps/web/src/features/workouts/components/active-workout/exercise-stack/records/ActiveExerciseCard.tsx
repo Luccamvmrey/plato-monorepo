@@ -184,7 +184,7 @@ const ActiveExerciseCard = ({ record, sessionId, history }: ActiveExerciseCardPr
                 </div>
 
                 {/* CARGA + REPS inputs */}
-                <div className="flex gap-3">
+                <div data-tour="set-fields" className="flex gap-3 rounded-md">
                     {/* Unidade dentro do campo, no lugar do rótulo em cima: uma linha a
                         menos, e o número continua sendo o que se lê primeiro. */}
                     <label className="relative flex-1 min-w-0">
@@ -265,7 +265,7 @@ const ActiveExerciseCard = ({ record, sessionId, history }: ActiveExerciseCardPr
                 )}
 
                 {/* RPE selector */}
-                <div className="flex items-center gap-2">
+                <div data-tour="set-rpe" className="flex items-center gap-2 rounded-md">
                     <span className="text-[13px] text-muted-foreground w-8 shrink-0">RPE</span>
                     <div className="flex-1 min-w-0">
                         <RpeSelector value={rpe} onChange={setRpe} disabled={isPending || wasSubmitted} />
@@ -286,6 +286,7 @@ const ActiveExerciseCard = ({ record, sessionId, history }: ActiveExerciseCardPr
 
                 {/* Confirm button */}
                 <motion.button
+                    data-tour="set-confirm"
                     whileTap={{ scale: 0.97 }}
                     transition={{ type: "spring", stiffness: 500, damping: 30 }}
                     onClick={handleConfirm}

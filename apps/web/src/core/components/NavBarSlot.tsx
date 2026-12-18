@@ -7,9 +7,11 @@ type NavBarSlotProps = {
     link: string;
     slotIcon: LucideIcon;
     label: string;
+    /** Marca a aba para o tour de primeira abertura. */
+    tourTarget?: string;
 };
 
-export const NavBarSlot = ({ link, slotIcon, label }: NavBarSlotProps) => {
+export const NavBarSlot = ({ link, slotIcon, label, tourTarget }: NavBarSlotProps) => {
     const [, navigate] = useLocation();
     const Icon = slotIcon;
     const [isActive] = useRoute(`${link}/:id?`)
@@ -19,6 +21,7 @@ export const NavBarSlot = ({ link, slotIcon, label }: NavBarSlotProps) => {
         // azul sozinho num ícone de 20px se perdia contra o vidro.
         <button
             type="button"
+            data-tour={tourTarget}
             aria-current={isActive ? "page" : undefined}
             className={cn(
                 "flex-1 h-full flex flex-col items-center justify-center gap-0.5 rounded-full outline-none transition-colors focus-visible:ring-3 focus-visible:ring-ring/50",
