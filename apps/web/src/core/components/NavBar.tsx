@@ -42,8 +42,8 @@ const NavBar = () => {
 
             <nav aria-label="Navegação principal" className="glass-bar pointer-events-auto h-16 w-full max-w-[360px] rounded-full p-1.5 flex items-center justify-between">
                 <NavBarSlot link={path.WORKOUTS} slotIcon={Dumbbell} label="Treinos" />
-                <NavBarSlot link={path.HISTORY} slotIcon={History} label="Histórico" />
-                <NavBarSlot link={path.USER_PROFILE} slotIcon={UserRound} label="Perfil" />
+                <NavBarSlot link={path.HISTORY} slotIcon={History} label="Histórico" tourTarget="nav-history" />
+                <NavBarSlot link={path.USER_PROFILE} slotIcon={UserRound} label="Perfil" tourTarget="nav-profile" />
             </nav>
         </div>
     );

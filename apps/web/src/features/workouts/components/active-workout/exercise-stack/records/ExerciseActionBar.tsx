@@ -25,7 +25,7 @@ const ExerciseActionBar = ({ actions }: ExerciseActionBarProps) => {
     if (actions.length === 0) return null;
 
     return (
-        <div className="flex items-start justify-center gap-1">
+        <div data-tour="exercise-actions" className="flex items-start justify-center gap-1 rounded-xl">
             {actions.map(({ key, label, icon: Icon, onClick, active, disabled }) => (
                 <button
                     key={key}
